@@ -1,5 +1,8 @@
 # Jacdac over Bluetooth for the Calliope mini 3
 
+[Explanation video] (./JacDacEplanation (compressed).mp4)
+
+
 This repo bundles everything needed to connect the Jacdac dashboard, embedded in Calliope MakeCode,
 to a Calliope mini 3 over Bluetooth, with no cable. The changes are spread over five forks. This repo
 pins each fork as a git submodule at a commit where they work together, and adds a script that runs
