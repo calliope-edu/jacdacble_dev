@@ -1,0 +1,17 @@
+[submodule "pxt-jacdac-bleFix"]
+	path = pxt-jacdac-bleFix
+	url = https://github.com/Flynsky/pxt-jacdac-bleFix
+	branch = calliope-ble
+[submodule "jacdac-docs"]
+	path = jacdac-docs
+	url = https://github.com/Flynsky/jacdac-docs-BLEfix
+	branch = calliope-ble
+[submodule "pxt-calliope-fixBLE"]
+	path = pxt-calliope-fixBLE
+	url = https://github.com/Flynsky/pxt-calliope-fixBLE
+	branch = master
+	ignore = dirty
+[submodule "calliope-mini-flash-app-iOS-BLEfix"]
+	path = calliope-mini-flash-app-iOS-BLEfix
+	url = https://github.com/Flynsky/calliope-mini-flash-app-iOS-BLEfix
+	branch = feature/jacdac-web-bluetooth

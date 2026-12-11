@@ -1,0 +1,701 @@
+% Jacdac over Bluetooth on the Calliope mini 3: code and architecture changes
+% Build: pdflatex -shell-escape jacdac-ble.tex (twice), or ./build.sh
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[sfdefault,lf]{FiraSans}
+\usepackage[varqu,scaled=0.95]{inconsolata}
+\usepackage[a4paper,margin=2.2cm,headheight=14pt]{geometry}
+\usepackage{microtype}
+\usepackage[parfill]{parskip}
+\usepackage{xcolor}
+\usepackage{ifthen}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc,shapes.geometric,decorations.pathreplacing}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage[newfloat,outputdir=build]{minted}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent,citecolor=accent]{hyperref}
+
+% ---------------------------------------------------------------- colours
+\definecolor{accent}{HTML}{1F6FB2}
+\definecolor{fw}{HTML}{E8F1FA}      % firmware (Calliope)
+\definecolor{fwline}{HTML}{1F6FB2}
+\definecolor{pc}{HTML}{EAF6EC}      % PC / browser
+\definecolor{pcline}{HTML}{2E7D32}
+\definecolor{sd}{HTML}{FDEBD3}      % SoftDevice
+\definecolor{sdline}{HTML}{C76E00}
+\definecolor{bad}{HTML}{C62828}
+\definecolor{good}{HTML}{2E7D32}
+\definecolor{muted}{HTML}{6B7280}
+\definecolor{codebg}{HTML}{F7F7F9}
+
+% ---------------------------------------------------------------- layout
+\titleformat{\section}{\Large\bfseries\color{accent}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries}{\thesubsection}{0.8em}{}
+\titleformat{\subsubsection}{\normalsize\bfseries\color{muted}}{\thesubsubsection}{0.8em}{}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{3em}
+\captionsetup{font=small,labelfont={bf,color=accent}}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}Jacdac over Bluetooth on the Calliope mini 3}
+\fancyhead[R]{\small\color{muted}\nouppercase{\leftmark}}
+\fancyfoot[C]{\small\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\file}[1]{\texttt{\color{accent!80!black}#1}}
+\newcommand{\commit}[1]{\texttt{\color{muted}#1}}
+
+% ---------------------------------------------------------------- boxes
+\newtcolorbox{why}[1][Why]{enhanced,breakable,colback=sd!45,colframe=sdline,
+  boxrule=0pt,leftrule=3pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries\small,coltitle=sdline,colbacktitle=sd!45,
+  title={#1},attach title to upper={\ \ }}
+\newtcolorbox{note}[1][Note]{enhanced,breakable,colback=fw!70,colframe=fwline,
+  boxrule=0pt,leftrule=3pt,arc=0pt,left=8pt,right=8pt,top=4pt,bottom=4pt,
+  fonttitle=\bfseries\small,coltitle=fwline,colbacktitle=fw!70,
+  title={#1},attach title to upper={\ \ }}
+
+% ---------------------------------------------------------------- code
+\setminted{fontsize=\footnotesize,breaklines,breakanywhere,bgcolor=codebg,
+  frame=none,framesep=4pt,style=friendly,tabsize=4}
+\newcommand{\diff}[1]{\inputminted[fontsize=\scriptsize]{diff}{diffs/#1}}
+
+% ---------------------------------------------------------------- tikz styles
+\tikzset{
+  >={Stealth[length=2.2mm]},
+  every node/.style={font=\small},
+  blk/.style={draw=#1line,fill=#1,rounded corners=2pt,align=center,
+              minimum height=8mm,inner sep=4pt,line width=0.6pt},
+  blk/.default=fw,
+  grp/.style={draw=#1,dashed,rounded corners=4pt,inner sep=8pt,line width=0.6pt},
+  lbl/.style={font=\footnotesize\bfseries,text=#1},
+  flow/.style={->,line width=0.8pt,draw=black!70},
+  note/.style={font=\scriptsize,text=muted,align=center},
+}
+
+\pdfstringdefDisableCommands{\def\commit#1{#1}\def\file#1{#1}\def\code#1{#1}}
+\begin{document}
+
+% ================================================================= title
+\begin{titlepage}
+\vspace*{3cm}
+{\color{accent}\rule{\linewidth}{1.5pt}}\par\vspace{0.6cm}
+{\Huge\bfseries Jacdac over Bluetooth\\[4pt] on the Calliope mini 3\par}
+\vspace{0.4cm}
+{\Large\color{muted} Code and architecture changes\par}
+\vspace{0.4cm}
+{\color{accent}\rule{\linewidth}{1.5pt}}\par
+\vspace{1.5cm}
+
+\begin{tabularx}{\linewidth}{@{}l X l@{}}
+\toprule
+\textbf{Repository} & \textbf{Role} & \textbf{Branch} \\
+\midrule
+\file{pxt-jacdac-bleFix} & Firmware on the Calliope (MakeCode extension, C++) & \code{ble\_dashboard} \\
+\file{jacdac-ts}         & Browser library: Web Bluetooth transport           & \code{calliope-ble} \\
+\file{jacdac-docs}       & Jacdac website with the dashboard                  & \code{calliope-ble} \\
+\bottomrule
+\end{tabularx}
+
+\vfill
+{\color{muted} 24 November 2026}
+\end{titlepage}
+
+\tableofcontents
+\newpage
+
+% ================================================================= 1
+\section{Overview}
+
+\textbf{Goal:} a Calliope mini 3 should run Jacdac and Bluetooth at the same time, and the
+Jacdac dashboard in the browser should connect to it over Bluetooth, without a cable.
+
+Upstream, this did not work. The problems, in the order they show up:
+
+\begin{enumerate}
+  \item \textbf{The extensions could not be combined.} \file{pxt-jacdac} forced Bluetooth off in its
+        \file{pxt.json}, so adding the Bluetooth extension produced a configuration conflict.
+  \item \textbf{The firmware crashed.} Jacdac blocked \emph{all} interrupts in its critical
+        sections and used interrupt priorities that belong to Nordic's Bluetooth stack (the
+        \emph{SoftDevice}). The SoftDevice asserts and the Calliope shows panic 070.
+  \item \textbf{There was no working Bluetooth transport.} \file{JacdacBLE.cpp} existed upstream but
+        was never enabled and could hang the device.
+  \item \textbf{The dashboard could not find or keep the device.} jacdac-ts only looked for
+        ``BBC micro:bit'', disconnected after about one second, and lost writes.
+\end{enumerate}
+
+Figure~\ref{fig:arch} shows where each fix lives. Section~\ref{sec:background} explains the
+interrupt background needed for the firmware fixes. Sections~\ref{sec:fw}--\ref{sec:docs} go
+through the changes repository by repository, and Appendix~\ref{app:diffs} has the complete diffs.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+  % ---- Calliope
+  \node[blk] (mods) at (0,0) {Jacdac modules\\[-1pt]{\scriptsize button, LED, encoder, \dots}};
+  \node[blk] (low)  at (0,-1.7) {\file{jdlow.c} / \file{hw.cpp}\\[-1pt]{\scriptsize single-wire bus, UART IRQ}};
+  \node[blk] (app)  at (0,-3.4) {\file{app.cpp}\\[-1pt]{\scriptsize frame queues, \code{logJDFrame}}};
+  \node[blk] (usb)  at (-1.5,-5.1) {\file{mbbridge.cpp}\\[-1pt]{\scriptsize WebUSB bridge}};
+  \node[blk] (ble)  at (1.6,-5.1) {\file{JacdacBLE.cpp}\\[-1pt]{\scriptsize GATT service}};
+  \node[blk=sd] (sdv) at (3.9,-3.4) {SoftDevice\\[-1pt]{\scriptsize Nordic BLE stack}};
+  \draw[flow,<->] (mods) -- node[note,right]{Jacdac cable} (low);
+  \draw[flow,<->] (low) -- (app);
+  \draw[flow,<->] (app) -- (usb);
+  \draw[flow,<->] (app) -- (ble);
+  \draw[flow,<->,draw=sdline] (ble.east) -| (sdv.south);
+  \draw[sdline,dashed,line width=0.6pt] (low.east) -| node[note,above,pos=0.3]{shares the NVIC} (sdv.north);
+  \begin{scope}[on background layer]
+    \node[grp=fwline, fit=(mods)(low)(app)(usb)(ble)(sdv), label={[lbl=fwline]above:Calliope mini 3 \,·\, \file{pxt-jacdac-bleFix}}] (cal) {};
+  \end{scope}
+
+  % ---- PC
+  \node[blk=pc] (dash)   at (9.6,0)    {Dashboard\\[-1pt]{\scriptsize jacdac-docs}};
+  \node[blk=pc] (bus)    at (9.6,-1.9) {\code{JDBus}\\[-1pt]{\scriptsize jacdac-ts}};
+  \node[blk=pc] (webble) at (8.4,-5.1) {Web Bluetooth\\[-1pt]\file{bluetooth.ts}};
+  \node[blk=pc] (webusb) at (10.9,-5.1) {WebUSB\\[-1pt]{\scriptsize unchanged}};
+  \draw[flow,<->] (bus) -- (dash);
+  \draw[flow,<->] (webble) -- (bus);
+  \draw[flow,<->] (webusb) -- (bus);
+  \begin{scope}[on background layer]
+    \node[grp=pcline, fit=(webble)(webusb)(bus)(dash), label={[lbl=pcline]above:PC / Chromium}] (pcg) {};
+  \end{scope}
+
+  % ---- links
+  \draw[flow,<->,draw=pcline,dashed] (ble.south) -- ++(0,-0.7) -| node[note,above,pos=0.25]{Bluetooth LE} (webble.south);
+  \draw[flow,<->,draw=black!50] (usb.south) -- ++(0,-1.3) -| node[note,below,pos=0.25]{USB cable (still works)} (webusb.south);
+\end{tikzpicture}
+\caption{Architecture after the changes. The Calliope sends every Jacdac frame over USB
+\emph{and} Bluetooth. Blue: firmware, green: browser, orange: Nordic SoftDevice.}
+\label{fig:arch}
+\end{figure}
+
+\subsection*{All changes at a glance}
+
+\begin{tabularx}{\linewidth}{@{}l l X@{}}
+\toprule
+\textbf{Repo} & \textbf{Commit} & \textbf{What it does} \\
+\midrule
+firmware & \commit{632232aa8} & Allow the Jacdac and Bluetooth extensions together; move the USB bridge IRQ off priority 0 \\
+firmware & \commit{d7be1ce91} & Point all module packages at this fork \\
+firmware & \commit{116bf817f} & SoftDevice-safe critical sections; UART IRQ off priority 1 \\
+firmware & \commit{090fe7b2f} & \file{all-modules} package \\
+firmware & \commit{9cb7dd90d} & Non-blocking BLE transport, running next to USB \\
+firmware & \commit{6301fd6b0} & \file{bluetooth-transport} package \\
+firmware & \commit{853b6a2e2} & Python test tools in \file{tests\_BLE} \\
+\midrule
+jacdac-ts & \commit{95b5ec21} & Find ``Calliope mini'', robust chunking, serialized writes, pulse fix \\
+\midrule
+jacdac-docs & \commit{1a0d1eda} & Show the Bluetooth option in the connect dialog \\
+jacdac-docs & \commit{e18497b1} & Fix blank dashboard in \code{yarn develop} \\
+jacdac-docs & \commit{21087cb1} & Bump jacdac-ts to \code{calliope-ble} \\
+\bottomrule
+\end{tabularx}
+
+% ================================================================= 2
+\section{Background: interrupts and the SoftDevice}
+\label{sec:background}
+
+The Calliope mini 3 uses an nRF52833. When Bluetooth is on, Nordic's \emph{SoftDevice} runs the
+radio. It has hard real-time deadlines, and it reserves some of the eight interrupt
+priority levels for itself (0 is the most urgent):
+
+\begin{itemize}
+  \item \textbf{0, 1 and 4} belong to the SoftDevice. Application code must not use them.
+  \item \textbf{2, 3, 5, 6, 7} are free for the application (CODAL, Jacdac, \dots).
+  \item The SoftDevice also owns some peripherals outright, among them \code{TEMP}.
+\end{itemize}
+
+If the SoftDevice's interrupts are delayed for too long, it asserts, and CODAL shows
+\textbf{panic 070}. Upstream Jacdac broke these rules in three places (Figure~\ref{fig:prio}).
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[x=1cm,y=0.62cm]
+  % ladder
+  \foreach \p/\own in {0/sd,1/sd,2/app,3/app,4/sd,5/app,6/app,7/app}{
+    \pgfmathsetmacro{\y}{-\p}
+    \ifthenelse{\equal{\own}{sd}}
+      {\node[draw=sdline,fill=sd,minimum width=2.8cm,minimum height=5mm,font=\footnotesize] at (0,\y) {SoftDevice};}
+      {\node[draw=black!25,fill=white,minimum width=2.8cm,minimum height=5mm,font=\footnotesize,text=muted] at (0,\y) {application};}
+    \node[font=\footnotesize\bfseries,anchor=east] at (-1.6,\y) {\p};
+  }
+  \node[font=\footnotesize\bfseries,anchor=south] at (0,0.6) {priority};
+  % before
+  \node[font=\footnotesize\bfseries,text=bad] at (4.6,0.9) {before};
+  \node[draw=bad,fill=bad!8,font=\scriptsize,align=left,anchor=west] (b0) at (3.0,0) {USB bridge IRQ (\code{TEMP\_IRQn})};
+  \node[draw=bad,fill=bad!8,font=\scriptsize,align=left,anchor=west] (b1) at (3.0,-1) {Jacdac UART IRQ (UARTE)};
+  \draw[bad,->] (b0.west) -- (1.45,0);
+  \draw[bad,->] (b1.west) -- (1.45,-1);
+  % after
+  \node[font=\footnotesize\bfseries,text=good] at (-5.2,0.9) {after};
+  \node[draw=good,fill=good!8,font=\scriptsize,anchor=east] (a1) at (-2.3,-2) {Jacdac UART IRQ};
+  \node[draw=good,fill=good!8,font=\scriptsize,anchor=east] (a7) at (-2.3,-7) {USB bridge IRQ (\code{SWI3\_EGU3\_IRQn})};
+  \draw[good,->] (a1.east) -- (-1.45,-2);
+  \draw[good,->] (a7.east) -- (-1.45,-7);
+  % global lock
+  \node[draw=bad,fill=bad!8,font=\scriptsize,align=left,anchor=west,text width=5.2cm] at (3.0,-4.2)
+    {\textbf{and:} \code{\_\_disable\_irq()} in every Jacdac critical section blocked \emph{all} levels, including the SoftDevice's.};
+\end{tikzpicture}
+\caption{nRF52 interrupt priorities with Bluetooth on. Right: what upstream Jacdac did.
+Left: where the fixed firmware puts its interrupts.}
+\label{fig:prio}
+\end{figure}
+
+\subsection*{Critical sections}
+
+Jacdac's frame queues and timer are shared between interrupt handlers and normal code, so they
+are protected by critical sections. Upstream used \code{target\_disable\_irq()}, which sets
+\code{PRIMASK} and blocks every interrupt in the chip. Figure~\ref{fig:crit} compares that with
+the new \code{jd\_crit\_enter()}.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=4mm]
+  \node[blk=sd,draw=bad,fill=bad!6,text width=7.3cm,align=left,font=\footnotesize] (old) {%
+    \textbf{\color{bad}Before:} \code{target\_disable\_irq()}\\[2pt]
+    \code{PRIMASK = 1} \,$\Rightarrow$\, every IRQ waits\\
+    \quad SoftDevice radio IRQs \textbf{wait too}\\
+    \quad $\Rightarrow$ radio deadline missed: \textbf{panic 070}};
+  \node[blk=pc,draw=good,fill=good!6,text width=7.3cm,align=left,font=\footnotesize,right=4mm of old] (new) {%
+    \textbf{\color{good}After:} \code{jd\_crit\_enter()}\\[2pt]
+    \code{NVIC->ICER = app IRQs} \,$\Rightarrow$\, only app IRQs wait\\
+    \quad SoftDevice IRQs keep running\\
+    \quad \code{PRIMASK} held only for a few instructions};
+\end{tikzpicture}
+\caption{Global interrupt lock versus masking only the application's interrupts.}
+\label{fig:crit}
+\end{figure}
+
+% ================================================================= 3
+\section{Firmware: \file{pxt-jacdac-bleFix}}
+\label{sec:fw}
+
+Fork of \href{https://github.com/jacdac/pxt-jacdac}{\code{jacdac/pxt-jacdac}}, branch
+\code{ble\_dashboard}, based on upstream \commit{0fb1a4d6d}. Each subsection is one commit;
+the complete diff is in Appendix~\ref{app:diffs}.
+
+% ----------------------------------------------------------------
+\subsection{Allow Jacdac and Bluetooth together \commit{632232aa8}}
+
+\textbf{Files:} \file{pxt.json}, \file{mbbridge.cpp}
+
+\begin{itemize}
+  \item \file{pxt.json} no longer forces \code{microbit-dal.bluetooth.enabled = 0} in
+        \code{yotta.config}. The value stays in \code{optionalConfig}, so Bluetooth is still off
+        by default when only Jacdac is used, but the Bluetooth extension can now turn it on
+        without a ``conflict on yotta setting''.
+  \item The WebUSB bridge (\file{mbbridge.cpp}) used \code{TEMP\_IRQn} at priority 0 as its
+        software interrupt. The SoftDevice owns both. It now uses \code{SWI3\_EGU3\_IRQn} at
+        priority 7. The PC reads the IRQ number from the exchange buffer, so the host side needs
+        no change.
+\end{itemize}
+
+\begin{minted}{cpp}
+// mbbridge.cpp: SWI3/EGU3 is used neither by the SoftDevice (SWI1, SWI2) nor by CODAL (SWI5)
+#define JD_BRIDGE_IRQn SWI3_EGU3_IRQn            // was TEMP_IRQn
+buff->irqn = JD_BRIDGE_IRQn;
+NVIC_SetPriority((IRQn_Type)buff->irqn, 7);    // lowest priority, clear of 0, 1, 4
+\end{minted}
+
+% ----------------------------------------------------------------
+\subsection{Point all module packages at this fork \commit{d7be1ce91}}
+
+\textbf{Files:} \file{*/pxt.json} (99 files, one line each)
+
+Module packages such as \file{button} or \file{rotary-encoder} depended on
+\code{github:jacdac/pxt-jacdac}. Used together with the fork, MakeCode sees the package
+\code{jacdac} coming from two repositories, flags a version mismatch and disables Jacdac
+entirely. Every reference now points at the fork instead:
+
+\diff{fw-02-fork-pointers-example.diff}
+
+% ----------------------------------------------------------------
+\subsection{SoftDevice-safe critical sections \commit{116bf817f}}
+
+\textbf{Files:} \file{jdlow.h}, \file{jdlow.c}, \file{hw.cpp}, \file{hw-esp32.c},
+\file{app.cpp}, \file{mbbridge.cpp}
+
+This is the core coexistence fix. Every \code{target\_disable\_irq()}/\code{target\_enable\_irq()}
+pair in the Jacdac queue and timer code becomes \code{jd\_crit\_enter()}/\code{jd\_crit\_exit()}.
+These are declared in \file{jdlow.h} and may be nested. Which implementation is used is
+decided at compile time in \file{hw.cpp}:
+
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+\toprule
+\textbf{Build} & \textbf{\code{jd\_crit\_enter()} does} \\
+\midrule
+CODAL with \code{DEVICE\_BLE} & masks only application IRQs in the NVIC (\code{JD\_CRIT\_SOFTDEVICE = 1}) \\
+CODAL without BLE, other boards & \code{target\_disable\_irq()}, as before \\
+ESP32 (\file{hw-esp32.c}) & \code{target\_disable\_irq()} \\
+\bottomrule
+\end{tabularx}
+
+\begin{minted}{cpp}
+// hw.cpp: outermost enter masks the app IRQs and remembers which were on
+void jd_crit_enter(void) {
+    uint32_t primask = __get_PRIMASK();
+    __disable_irq();                       // only for these few instructions
+    if (jd_crit_depth++ == 0) {
+        jd_crit_saved0 = NVIC->ISER[0] & __NRF_NVIC_APP_IRQS_0;
+        NVIC->ICER[0] = __NRF_NVIC_APP_IRQS_0;
+        jd_crit_saved1 = NVIC->ISER[1] & __NRF_NVIC_APP_IRQS_1;
+        NVIC->ICER[1] = __NRF_NVIC_APP_IRQS_1;
+        __DSB(); __ISB();
+    }
+    if (!primask) __enable_irq();
+}
+\end{minted}
+
+\begin{why}[Why not Nordic's \code{sd\_nvic\_critical\_region\_enter()}?]
+It does the same thing, but it needs the global \code{nrf\_nvic\_state}, which CODAL does not
+define, so the build fails to link. The version in \file{hw.cpp} is self-contained.
+\end{why}
+
+The same commit also moves the UART interrupt. CODAL's \code{ZSingleWireSerial} puts UARTE at
+priority 1, which is reserved for the SoftDevice. \code{uart\_init\_()} moves it to 2, the
+highest application level:
+
+\begin{minted}{cpp}
+const IRQn_Type uarteIrqs[] = {UARTE0_UART0_IRQn, UARTE1_IRQn};
+for (auto irq : uarteIrqs)
+    if (NVIC_GetPriority(irq) == 1)
+        NVIC_SetPriority(irq, 2);
+\end{minted}
+
+% ----------------------------------------------------------------
+\subsection{\file{all-modules} package \commit{090fe7b2f}}
+
+A bundle package that depends on every Jacdac module client of the fork, so a MakeCode
+project needs one extension instead of one per module. Unused clients are removed by the
+compiler and cost no flash. The same commit moves \code{"dependencies"} to the top of
+\file{button/pxt.json} and \file{rotary-encoder/pxt.json} (no functional change).
+
+% ----------------------------------------------------------------
+\subsection{Non-blocking BLE transport, next to USB \commit{9cb7dd90d}}
+\label{sec:transport}
+
+\textbf{Files:} \file{JacdacBLE.h}, \file{JacdacBLE.cpp}, \file{jdble.cpp}, \file{jdble.ts},
+\file{pxt.json}, \file{app.cpp}, \file{mbbridge.cpp}
+
+\subsubsection*{GATT service}
+
+\begin{tabularx}{\linewidth}{@{}l l >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{UUID} & \textbf{Properties} & \textbf{Content} \\
+\midrule
+\code{f8530001-a97f-49f5-a554-3e373fbea2d5} & service & Jacdac transport \\
+\quad \code{\dots0002\dots} TX & notify & device $\rightarrow$ PC, 20-byte chunks \\
+\quad \code{\dots0003\dots} RX & write, write w/o response & PC $\rightarrow$ device, 20-byte chunks \\
+\quad \code{\dots0004\dots} DIAG & read & \code{JacdacBLEDiagnostics}: bus statistics, TX/RX/drop/error counters \\
+\bottomrule
+\end{tabularx}
+
+\subsubsection*{Chunk format}
+
+The default ATT MTU on CODAL is 23 bytes, so one notification or write carries 20 bytes. A
+Jacdac frame (up to 252 bytes) is split into chunks with a 2-byte header. jacdac-ts uses
+exactly the same format (Section~\ref{sec:ts}).
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[x=0.42cm,y=0.7cm]
+  % layout of one chunk
+  \draw[fill=sd] (0,0) rectangle (2,1); \node at (1,0.5) {\scriptsize byte 0};
+  \draw[fill=sd!60] (2,0) rectangle (4,1); \node at (3,0.5) {\scriptsize byte 1};
+  \draw[fill=fw] (4,0) rectangle (22,1); \node at (13,0.5) {\scriptsize bytes 2--19: up to 18 bytes of the frame};
+  \draw[->,muted] (1,0) -- (1,-0.6) node[below,note,align=center] {total chunks (7 bit),\\\code{| 0x80} on the first chunk};
+  \draw[->,muted] (3,0) -- (3,-0.6) -- (6,-0.6) node[right,note] {chunks remaining after this one};
+  % example
+  \node[anchor=west,font=\footnotesize\bfseries] at (0,-2.6) {Example: a 40-byte frame becomes 3 chunks};
+  \foreach \i/\a/\b/\n/\y in {0/0x83/2/18/-3.8, 1/0x03/1/18/-4.9, 2/0x03/0/4/-6.0}{
+    \draw[fill=sd] (0,\y) rectangle (2,\y+0.9); \node at (1,\y+0.45) {\scriptsize\code{\a}};
+    \draw[fill=sd!60] (2,\y) rectangle (3,\y+0.9); \node at (2.5,\y+0.45) {\scriptsize\b};
+    \pgfmathsetmacro{\w}{3+\n*0.95}
+    \draw[fill=fw] (3,\y) rectangle (\w,\y+0.9); \node at ({(3+\w)/2},\y+0.45) {\scriptsize\n\ B};
+  }
+\end{tikzpicture}
+\caption{One BLE chunk (top) and how a 40-byte frame is split (bottom).}
+\label{fig:chunks}
+\end{figure}
+
+\subsubsection*{Sending: never block}
+
+The old code waited in a loop for the SoftDevice to accept each notification. When nobody was
+listening, or the link dropped, it looped forever. The new code queues and returns
+(Figure~\ref{fig:paths}, top):
+
+\begin{itemize}
+  \item \code{queueTx()} copies the frame into a queue of at most 10 frames. Without a
+        subscribed client it does nothing; when the queue is full the frame is dropped and
+        counted in \code{tx\_dropped}.
+  \item \code{pumpTx()} runs in fiber context and sends chunks with \code{sd\_ble\_gatts\_hvx()}
+        until the SoftDevice reports \code{NRF\_ERROR\_RESOURCES}. Then it returns. The next
+        \code{BLE\_GATTS\_EVT\_HVN\_TX\_COMPLETE} raises \code{JACDAC\_BLE\_EVT\_TX} and the pump
+        continues.
+  \item Any other error (disconnected, notifications off) empties the queue.
+\end{itemize}
+
+\subsubsection*{Receiving: check every chunk}
+
+\code{rxChunk()} runs in the SoftDevice event interrupt. It checks the length, the first-chunk
+flag and that byte~1 counts down without gaps. Any mismatch drops the partial frame and
+increments \code{rx\_errors}. A complete frame goes into a queue of at most 5 frames, and
+\code{JACDAC\_BLE\_EVT\_RX} hands it to the Jacdac stack from fiber context, not from inside
+the interrupt.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=5mm and 9mm]
+  % TX path
+  \node[lbl=fwline,anchor=west] at (-1.2,1.1) {Calliope $\rightarrow$ PC};
+  \node[blk] (stk) {Jacdac stack\\[-1pt]{\scriptsize\code{logJDFrame}}};
+  \node[blk, right=of stk] (chain) {\code{jdble\_log()}};
+  \node[blk, above right=1mm and 7mm of chain] (usbl) {WebUSB bridge\\[-1pt]{\scriptsize previous logger}};
+  \node[blk, below right=1mm and 7mm of chain] (q) {\code{queueTx()}\\[-1pt]{\scriptsize $\le$ 10 frames}};
+  \node[blk, right=of q] (pump) {\code{pumpTx()}};
+  \node[blk=sd, right=of pump] (hvx) {\code{sd\_ble\_gatts\_hvx}};
+  \draw[flow] (stk) -- (chain);
+  \draw[flow] (chain) |- (usbl);
+  \draw[flow] (chain) |- (q);
+  \draw[flow] (q) -- (pump);
+  \draw[flow] (pump) -- (hvx);
+  \draw[flow,draw=sdline,dashed] (hvx.south) -- ++(0,-6mm) -| node[note,below,pos=0.25]{buffers full: return; \code{HVN\_TX\_COMPLETE} $\rightarrow$ \code{EVT\_TX} resumes} (pump.south);
+
+  % RX path
+  \node[lbl=fwline,anchor=west] at (-1.2,-3.2) {PC $\rightarrow$ Calliope};
+  \node[blk=sd, below=28mm of stk] (wr) {GATT write\\[-1pt]{\scriptsize SoftDevice IRQ}};
+  \node[blk, right=of wr] (rx) {\code{rxChunk()}\\[-1pt]{\scriptsize check + reassemble}};
+  \node[blk, right=of rx] (rq) {RX queue\\[-1pt]{\scriptsize $\le$ 5 frames}};
+  \node[blk, right=of rq] (fib) {\code{jdble\_on\_rx()}\\[-1pt]{\scriptsize fiber}};
+  \node[blk, right=of fib] (send) {\code{sendJDFrame}};
+  \draw[flow] (wr) -- (rx);
+  \draw[flow] (rx) -- (rq);
+  \draw[flow] (rq) -- node[note,below]{event} (fib);
+  \draw[flow] (fib) -- (send);
+  \draw[flow,draw=bad,dashed] (rx.south) -- ++(0,-5mm) node[below,note,text=bad]{bad chunk: drop frame, \code{rx\_errors++}};
+\end{tikzpicture}
+\caption{Data paths through the BLE transport. Orange: runs in the SoftDevice.}
+\label{fig:paths}
+\end{figure}
+
+\subsubsection*{USB and Bluetooth at the same time}
+
+Before, compiling the BLE transport in removed the WebUSB bridge, and \code{jdble\_init()}
+replaced \code{pxt::logJDFrame}. Now \code{mbbridge\_init()} always runs, and
+\code{jdble\_init()} \emph{chains} onto the previous logger, so every frame goes out over both:
+
+\begin{minted}{cpp}
+// app.cpp, __physStart()
+mbbridge_init();                       // WebUSB bridge: always
+#if CONFIG_ENABLED(DEVICE_BLE) && CONFIG_ENABLED(JACDAC_BLE_TRANSPORT)
+jdble_init();                          // BLE: chains onto logJDFrame
+#endif
+
+// jdble.cpp
+static void jdble_log(const uint8_t *data) {
+    if (jdblePrevLog)
+        jdblePrevLog(data);            // the WebUSB bridge
+    if (jdble->queueTx((const jd_frame_t *)data) == 0)
+        jdble->pumpTx();
+}
+\end{minted}
+
+\subsubsection*{Status for debugging}
+
+\code{jacdac.\_\_bleStatus()} (\file{jdble.ts}) reports the transport state, so a test program
+can show it on the LED matrix:
+
+\begin{tabularx}{\linewidth}{@{}c X@{}}
+\toprule
+\textbf{Value} & \textbf{Meaning} \\
+\midrule
+$-1$ & transport not compiled in (no \file{bluetooth-transport} extension) \\
+0 & Jacdac not started yet \\
+1 & Bluetooth stack not running \\
+2 & service registration failed (e.g. out of vendor UUID bases) \\
+3 & ready, waiting for a client \\
+4 & a client (e.g. the dashboard) is subscribed \\
+\bottomrule
+\end{tabularx}
+
+% ----------------------------------------------------------------
+\subsection{\file{bluetooth-transport} package \commit{6301fd6b0}}
+
+The transport is only compiled in when \code{JACDAC\_BLE\_TRANSPORT} is set. The small package
+\file{bluetooth-transport} sets it and turns Bluetooth on:
+
+\begin{minted}{json}
+"yotta": { "config": {
+    "JACDAC_BLE_TRANSPORT": 1,
+    "microbit-dal": { "bluetooth": { "enabled": 1 } }
+} }
+\end{minted}
+
+Its \file{test.ts} shows \code{\_\_bleStatus()} on the LED matrix, and \file{mkc.json} links it
+to the parent folder for local builds with \code{mkc}.
+
+% ----------------------------------------------------------------
+\subsection{Test tools \commit{853b6a2e2}}
+
+Python tools in \file{tests\_BLE/} for debugging the firmware without a browser (usage in
+\file{tests\_BLE/README.md}):
+
+\begin{itemize}
+  \item \file{jacdac\_ble.py} connects to the Jacdac BLE service, reassembles and decodes the
+        frames (CRC check, devices and services seen) and reads the diagnostics characteristic.
+  \item \file{calliope\_uart.py} is a terminal for the Calliope's Bluetooth UART service, with
+        pairing and automatic reconnect.
+\end{itemize}
+
+These files are long and not part of the firmware, so their source is not reproduced here.
+
+% ================================================================= 4
+\section{Browser library: \file{jacdac-ts}}
+\label{sec:ts}
+
+Branch \code{calliope-ble}, commit \commit{95b5ec21}, based on upstream \commit{32506e6c}.
+Files: \file{src/jdom/transport/bluetooth.ts}, new \file{bluetoothchunks.ts}, new test
+\file{tests/bluetoothchunks.spec.ts}.
+
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.2cm} X@{}}
+\toprule
+\textbf{Change} & \textbf{Without it} \\
+\midrule
+Device filter also matches \textbf{``Calliope mini''} & The Calliope never appears in the Bluetooth chooser (CODAL advertises that name, not ``BBC micro:bit''). \\
+Received frames go through \code{handleFrame()} & \code{\_lastReceivedTime} is never set, so the pulse check disconnects about 1\,s after every connect. \\
+\textbf{Serialized writes} with retry & Parallel writes fail with ``GATT operation already in progress''; commands to the Calliope are lost. \\
+Chunk reassembler (\file{bluetoothchunks.ts}) & One lost or out-of-order chunk throws or produces a broken frame. \\
+Pulse timeout 3\,s instead of 1\,s & Disconnects when announce packets arrive late over BLE. \\
+Reconnect reuses the last device & Background reconnect fails where \code{navigator.bluetooth.getDevices()} is missing. \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Write queue}
+
+Web Bluetooth allows only one GATT operation at a time. All chunks now go through one promise
+chain, so chunks of different frames never interleave:
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+  \node[blk=pc] (sp) {\code{sendPacketAsync}};
+  \node[blk=pc, right=of sp] (cnt) {pending $\le$ 32?};
+  \node[blk=pc, right=of cnt] (wq) {\code{\_writeQueue}\\[-1pt]{\scriptsize promise chain}};
+  \node[blk=pc, right=of wq] (wr) {\code{writeValue(chunk)}\\[-1pt]{\scriptsize awaited, one at a time}};
+  \draw[flow] (sp) -- (cnt);
+  \draw[flow] (cnt) -- node[note,above]{yes} (wq);
+  \draw[flow] (wq) -- (wr);
+  \draw[flow,draw=bad,dashed] (cnt.south) -- ++(0,-5mm) node[below,note,text=bad]{no: drop frame};
+  \draw[flow,dashed] ($(wr.south)+(-6mm,0)$) -- ++(0,-5mm) -| node[note,below,pos=0.25]{``in progress'': wait, retry} ($(wr.south)+(6mm,0)$);
+\end{tikzpicture}
+\caption{Serialized writes in \file{bluetooth.ts}.}
+\end{figure}
+
+\subsection*{Chunking}
+
+\file{bluetoothchunks.ts} contains \code{toBluetoothChunks()} and
+\code{BluetoothChunkReassembler}, with the format from Figure~\ref{fig:chunks}. A chunk without
+a frame in progress is ignored (it used to throw). A missing, duplicated or out-of-order chunk
+drops the frame, and partial frames are never delivered. The mocha tests (\code{yarn test})
+include a byte-for-byte comparison with the firmware's chunking.
+
+% ================================================================= 5
+\section{Dashboard: \file{jacdac-docs}}
+\label{sec:docs}
+
+Branch \code{calliope-ble} on \href{https://github.com/Flynsky/jacdac-docs-BLEfix}{\code{Flynsky/jacdac-docs-BLEfix}},
+three commits on top of upstream \commit{11cf9d51}.
+
+\begin{description}[style=nextline,leftmargin=0pt]
+  \item[Show Bluetooth in the connect dialog \commit{1a0d1eda}]
+    \file{ConnectTransportDialog.tsx} hid every transport that has no device in the Jacdac
+    catalog. No catalog device uses Bluetooth, so the option only appeared with \code{?dbg=1}.
+    It is now shown whenever Web Bluetooth is supported and enabled. \code{devices.map} became
+    \code{devices?.map}, because it can now run with no devices.
+  \item[Fix blank dashboard in development \commit{e18497b1}]
+    \code{@pmmmwh/react-refresh-webpack-plugin} 0.5.7 caches the \code{"type"} field of the first
+    \file{package.json} it sees. \code{react-jacdac} is \code{"type": "module"}, so Gatsby's
+    CommonJS files could get ES-module code: ``exports is not defined'' and a blank page in
+    \code{yarn develop}. \file{gatsby-node.js} now tells the plugin that only
+    \code{react-jacdac} is ESM. Production builds are unaffected.
+  \item[Bump jacdac-ts \commit{21087cb1}]
+    Points the \file{jacdac-ts} submodule at \commit{95b5ec21}.
+\end{description}
+
+\begin{note}[Note]
+\file{.gitmodules} still points \file{jacdac-ts} at upstream \code{jacdac/jacdac-ts}, where
+\commit{95b5ec21} does not exist. Until jacdac-ts is forked and the branch pushed, a fresh
+clone cannot check out that submodule.
+\end{note}
+
+% ================================================================= 6
+\section{Using it}
+
+\subsection*{Calliope (MakeCode)}
+\begin{enumerate}
+  \item Add the extension \code{https://github.com/Flynsky/pxt-jacdac-bleFix}.
+  \item Add \code{https://github.com/Flynsky/pxt-jacdac-bleFix/bluetooth-transport}.
+  \item Optional: \code{\dots/all-modules} for all module clients.
+  \item Do not mix in module extensions from \code{jacdac/pxt-jacdac}.
+\end{enumerate}
+
+\subsection*{Dashboard}
+\begin{enumerate}
+  \item Use a Chromium-based browser with Web Bluetooth enabled
+        (on Linux: \code{chrome://flags}, \code{\#enable-web-bluetooth}).
+  \item Open the dashboard, click \textbf{Connect} $\rightarrow$ \textbf{Bluetooth} and choose
+        ``Calliope mini [\dots]''.
+  \item The Calliope accepts one Bluetooth connection at a time. Disconnect other tools
+        (e.g. \file{jacdac\_ble.py}) first.
+\end{enumerate}
+
+\subsection*{Debugging}
+\begin{itemize}
+  \item \code{jacdac.\_\_bleStatus()} on the LED matrix (table in Section~\ref{sec:transport}).
+  \item \file{tests\_BLE/jacdac\_ble.py} to see frames and error counters without a browser.
+  \item The DIAG characteristic (\code{0x0004}) with bus and transport counters.
+\end{itemize}
+
+% ================================================================= appendix
+\appendix
+\section{Complete diffs}
+\label{app:diffs}
+
+Generated with \code{git show} / \code{git diff}. The 99 one-line \file{pxt.json} edits of
+\commit{d7be1ce91}, the full \file{all-modules/pxt.json} and the Python test tools are left out.
+
+\subsection{Firmware \commit{632232aa8}: Jacdac and Bluetooth together}
+\diff{fw-01-allow-ble.diff}
+
+\subsection{Firmware \commit{116bf817f}: SoftDevice-safe critical sections}
+\diff{fw-03-crit.diff}
+
+\subsection{Firmware \commit{090fe7b2f}: \file{all-modules} (excerpt)}
+\diff{fw-04-allmodules.diff}
+
+\subsection{Firmware \commit{9cb7dd90d}: BLE transport next to USB}
+\diff{fw-05-transport.diff}
+
+\subsection{Firmware \commit{6301fd6b0}: \file{bluetooth-transport} package}
+\diff{fw-06-package.diff}
+
+\subsection{jacdac-ts \commit{95b5ec21}: source}
+\diff{ts-01-src.diff}
+
+\subsection{jacdac-ts \commit{95b5ec21}: tests}
+\diff{ts-02-tests.diff}
+
+\subsection{jacdac-docs \commit{1a0d1eda}..\commit{21087cb1}}
+\diff{docs-01.diff}
+
+\end{document}

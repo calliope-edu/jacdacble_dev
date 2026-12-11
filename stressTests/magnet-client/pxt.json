@@ -1,0 +1,25 @@
+{
+    "name": "jdstress-magnet-client",
+    "description": "Jacdac max-throughput stress test, stats over Bluetooth UART (patched pxt-jacdac fork)",
+    "dependencies": {
+        "core": "*",
+        "v3": "*",
+        "bluetooth": "*",
+        "jacdac": "github:Flynsky/pxt-jacdac-bleFix#bc3f11fa2837a6106e0332a66e8ee4ed9824c7da"
+    },
+    "files": [
+        "main.ts"
+    ],
+    "preferredEditor": "tsprj",
+    "yotta": {
+        "config": {
+            "microbit-dal": {
+                "bluetooth": {
+                    "open": 1,
+                    "security_level": null,
+                    "whitelist": 0
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,57 @@
+diff --git a/all-modules/README.md b/all-modules/README.md
+new file mode 100644
+index 000000000..6cb590a6d
+--- /dev/null
++++ b/all-modules/README.md
+@@ -0,0 +1,10 @@
++# jacdac-all-modules
++
++Adds every Jacdac module client (button, rotary encoder, LED, servo, sensors, ...) of the
++Bluetooth-compatible fork in one go, instead of adding each module extension separately.
++
++In MakeCode: Extensions → paste `https://github.com/Flynsky/pxt-jacdac-bleFix/all-modules`
++(together with `https://github.com/Flynsky/pxt-jacdac-bleFix`).
++
++All entries point to this fork. Do not mix them with module extensions from `jacdac/pxt-jacdac`,
++otherwise MakeCode sees two different `jacdac` packages and marks Jacdac as invalid.
+diff --git a/all-modules/all-modules.ts b/all-modules/all-modules.ts
+new file mode 100644
+index 000000000..aea31d7b2
+--- /dev/null
++++ b/all-modules/all-modules.ts
+@@ -0,0 +1,2 @@
++// Bundle package: it only pulls in every Jacdac module client of this fork as a dependency.
++// Unused clients are removed by the MakeCode compiler, so they don't cost flash or RAM.
+diff --git a/button/pxt.json b/button/pxt.json
+index ce49ff518..339070838 100644
+--- a/button/pxt.json
++++ b/button/pxt.json
+@@ -2,6 +2,10 @@
+     "name": "jacdac-button",
+     "version": "1.9.42",
+     "description": "A push-button, which returns to inactive position when not operated anymore.",
++    "dependencies": {
++        "core": "*",
++        "jacdac": "github:Flynsky/pxt-jacdac-bleFix"
++    },
+     "files": [
+         "constants.ts",
+         "client.ts",
+@@ -11,15 +15,11 @@
+     "testFiles": [
+         "test.ts"
+     ],
++    "testDependencies": {},
+     "supportedTargets": [
+         "arcade",
+         "microbit",
+         "maker",
+         "calliopemini"
+-    ],
+-    "dependencies": {
+-        "core": "*",
+-        "jacdac": "github:Flynsky/pxt-jacdac-bleFix"
+-    },
+-    "testDependencies": {}
++    ]
+ }

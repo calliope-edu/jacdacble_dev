@@ -1,0 +1,128 @@
+% Short brief: changes per repository for Jacdac over Bluetooth on the Calliope mini 3
+% Build: pdflatex changes-brief.tex (no -shell-escape needed)
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{microtype}
+\usepackage{parskip}
+\setlength{\emergencystretch}{4em}
+\usepackage{xcolor}
+\usepackage{booktabs,tabularx,array}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent]{hyperref}
+
+\definecolor{accent}{HTML}{1F6FB2}
+\definecolor{muted}{HTML}{6B7280}
+\titleformat{\section}{\large\bfseries\color{accent}}{\thesection}{0.6em}{}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\setlist{itemsep=0pt,parsep=1pt,topsep=2pt,leftmargin=1.2em}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\file}[1]{\texttt{\color{accent!80!black}#1}}
+\newcommand{\commit}[1]{\texttt{\color{muted}#1}}
+
+\begin{document}
+
+{\LARGE\bfseries Jacdac over Bluetooth on the Calliope mini 3}\par
+\vspace{2pt}
+{\color{muted} Brief: changes per repository \quad·\quad 9 December 2026}\par
+\vspace{4pt}{\color{accent}\rule{\linewidth}{1pt}}
+
+\textbf{Goal.} Run Jacdac and Bluetooth together on a Calliope mini 3 and connect the Jacdac
+dashboard, embedded in Calliope MakeCode, to the device over Web Bluetooth, no cable needed.
+USB keeps working in parallel.
+
+\textbf{Why it failed upstream.}
+(1) \file{pxt-jacdac} forced Bluetooth off (config conflict);
+(2) Jacdac's global IRQ locks and its use of SoftDevice IRQ priorities crashed the radio (panic 070);
+(3) the BLE transport was disabled and could hang;
+(4) jacdac-ts did not find the ``Calliope mini'', dropped the link after about 1\,s and lost writes;
+(5) the dashboard hid the Bluetooth option, and MakeCode's simulator iframe blocked Web Bluetooth.
+
+\begin{tabularx}{\linewidth}{@{}l l L@{}}
+\toprule
+\textbf{Repository} & \textbf{Branch} & \textbf{Role} \\
+\midrule
+\file{pxt-jacdac-bleFix}   & \code{calliope-ble} & Firmware (MakeCode extension, C++) on the Calliope \\
+\file{jacdac-ts}           & \code{calliope-ble} & Browser library: Web Bluetooth transport (submodule of jacdac-docs) \\
+\file{jacdac-docs}         & \code{calliope-ble} & Jacdac dashboard (Gatsby site) \\
+\file{pxt-calliope-fixBLE} & \code{master}       & Calliope MakeCode editor that embeds this dashboard \\
+\bottomrule
+\end{tabularx}
+
+% ------------------------------------------------------------------
+\section{Firmware: \file{pxt-jacdac-bleFix}}
+Fork of \code{jacdac/pxt-jacdac}, based on \commit{0fb1a4d6d}. 118 files, +887/$-$599.
+
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+\textbf{Commit} & \textbf{Change} \\
+\midrule
+\commit{632232aa8} & \file{pxt.json} stops forcing \code{bluetooth.enabled=0} (only optional now).
+  WebUSB bridge IRQ moves from \code{TEMP\_IRQn}/prio 0 (SoftDevice-owned) to \code{SWI3\_EGU3\_IRQn}/prio 7. \\
+\commit{d7be1ce91} & All 99 module packages depend on the fork, so MakeCode doesn't see two \code{jacdac} sources and disable Jacdac. \\
+\commit{814e45dee} & \textbf{Core fix:} \code{target\_disable\_irq()} $\rightarrow$ nestable \code{jd\_crit\_enter/exit()}. With BLE
+  it masks only application IRQs in the NVIC, so SoftDevice IRQs keep running. UARTE IRQ moves from prio 1 to prio 2. \\
+\commit{2496121f4} & New \file{all-modules} package: one extension pulls in every module client (unused ones cost no flash). \\
+\commit{fb4a23513} & BLE transport rewritten (\file{JacdacBLE.cpp}, \file{jdble.cpp}): non-blocking TX queue ($\le$10 frames,
+  pumped on \code{HVN\_TX\_COMPLETE}), checked RX reassembly ($\le$5 frames, delivered in fiber context),
+  diagnostics characteristic. The logger \emph{chains}, so frames go to USB \emph{and} BLE.
+  \code{jacdac.\_\_bleStatus()} returns $-1$ to 4 for debugging. \\
+\commit{e30a990e5} & New \file{bluetooth-transport} package: sets \code{JACDAC\_BLE\_TRANSPORT=1} and enables Bluetooth. \\
+\commit{07ddee428}, \commit{7e0802de4} & Python BLE test tools added to \file{tests\_BLE/}, then removed again. \\
+\bottomrule
+\end{tabularx}
+
+\textbf{BLE protocol.} Service \code{f8530001-a97f-49f5-a554-3e373fbea2d5}; TX \code{\dots0002} (notify),
+RX \code{\dots0003} (write), DIAG \code{\dots0004} (read). Frames are split into 20-byte chunks with a 2-byte header:
+byte~0 = total chunks (\code{|0x80} on the first one), byte~1 = chunks remaining.
+
+% ------------------------------------------------------------------
+\section{Browser library: \file{jacdac-ts}}
+One commit \commit{10cf7f51} on upstream \commit{32506e6c}. Files: \file{src/jdom/transport/bluetooth.ts},\\ new
+\file{bluetoothchunks.ts}:
+\begin{itemize}
+  \item The device filter also matches \textbf{``Calliope mini''}, not just ``BBC micro:bit''.
+  \item Received frames go through \code{handleFrame()}, so the pulse check sees traffic (it used to disconnect after about 1\,s). The pulse timeout is now 3\,s instead of 1\,s.
+  \item \textbf{Serialized writes}: every chunk is awaited, frames never interleave, ``GATT operation already in progress'' is retried, and at most 32 frames wait in the queue.
+  \item The chunk reassembler drops frames with missing, duplicate or out-of-order chunks instead of throwing.
+  \item Reconnect reuses the last device, so it works without \code{getDevices()}.
+  \item Mocha tests (\file{tests/bluetoothchunks.spec.ts}) include a byte-for-byte check against the firmware's chunking.
+\end{itemize}
+
+% ------------------------------------------------------------------
+\section{Dashboard: \file{jacdac-docs}}
+\begin{tabularx}{\linewidth}{@{}l L@{}}
+\toprule
+\commit{1a0d1eda} & The connect dialog shows \textbf{Bluetooth} whenever Web Bluetooth is available (it used to require \code{?dbg=1}). \code{devices?.map} is now guarded. \\
+\commit{e18497b1} & Fixes the blank page in \code{yarn develop} (``exports is not defined''): the react-refresh plugin gets \code{esModule} for the ESM package \code{react-jacdac}. Production builds are unaffected. \\
+\commit{21087cb1} & Bumps the \file{jacdac-ts} submodule to \code{calliope-ble}. \\
+\commit{05ec7611} & \code{?webble=1} enables Bluetooth on the MakeCode sim page (\file{providerbus.ts}). \file{makecode-sim.tsx} shows the Connect button when Bluetooth is enabled. \\
+\bottomrule
+\end{tabularx}
+
+% ------------------------------------------------------------------
+\section{Editor: \file{pxt-calliope-fixBLE}}
+One commit \commit{a485112c}:
+\begin{itemize}
+  \item \file{editor/extension.tsx}: wraps \code{SimulatorDriver.createFrame} to add \code{allow="bluetooth"} to the
+        Jacdac dashboard iframe. pxt only sets \code{autoplay;microphone}, which blocks Web Bluetooth.
+  \item \file{pxtarget.json}: the \code{jacdac/pxt-jacdac} simulator extension points to our\\ dashboard
+        (\code{/tools/makecode-sim/?webble=1}).
+  \item \file{targetconfig.json}: the pinned upstream \code{simx} entry for \code{jacdac/pxt-jacdac} is removed, so the
+        URL above is used.
+\end{itemize}
+\textbf{Note:} \code{start.sh} rewrites the dashboard URL in \file{pxtarget.json} on every run (new Cloudflare tunnel),
+so that file always shows up as modified.
+
+% ------------------------------------------------------------------
+\section{Top-level folder}
+\file{start.sh} starts the dashboard, MakeCode, Caddy and two Cloudflare quick tunnels (HTTPS is required for
+Web Bluetooth). \file{Caddyfile} forwards MakeCode's cloud calls to makecode.com. \file{example/} is a sample project.
+\file{stressTests/} holds the \code{client}, \code{echo} and \code{magnet-client} test programs.
+The full write-up with diffs is in \file{documentation/jacdac-ble.tex}.
+
+\end{document}

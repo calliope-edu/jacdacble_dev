@@ -1,0 +1,27 @@
+# Local router for MakeCode, used by start.sh (plain http, the Cloudflare tunnel adds https).
+# Over https, MakeCode sends all /api requests to its own server; pxt serve only knows
+# md and config, so everything else is forwarded to the MakeCode cloud.
+{
+    admin off       # don't clash with a Caddy system service on port 2019
+    auto_https off
+}
+
+:8080 {
+    # When not opened on localhost, MakeCode asks for /cdn//api/... (extension list, docs,
+    # translations); treat those exactly like /api/...
+    @cdnapi path_regexp cdnapi ^/cdn/+api/(.*)$
+    rewrite @cdnapi /api/{re.cdnapi.1}
+
+    @local path /api/md/* /api/config/*
+    handle @local {
+        reverse_proxy localhost:3232
+    }
+    handle /api/* {
+        reverse_proxy https://www.makecode.com {
+            header_up Host www.makecode.com
+        }
+    }
+    handle {
+        reverse_proxy localhost:3232
+    }
+}

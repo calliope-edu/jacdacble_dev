@@ -1,0 +1,13 @@
+{
+    "name": "jdstress-echo",
+    "description": "Jacdac stress test: echo side (patched pxt-jacdac fork)",
+    "dependencies": {
+        "core": "*",
+        "v3": "*",
+        "jacdac": "github:Flynsky/pxt-jacdac-bleFix"
+    },
+    "files": [
+        "main.ts"
+    ],
+    "preferredEditor": "tsprj"
+}
