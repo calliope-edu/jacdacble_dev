@@ -5,7 +5,7 @@ set -euo pipefail
 
 DIR="$(cd "$(dirname "$0")" && pwd)"
 LOGS="$DIR/logs"
-PXTARGET="$DIR/pxt-calliope-fixBLE/pxtarget.json"
+PXTARGET="$DIR/pxt-calliope/pxtarget.json"
 mkdir -p "$LOGS"
 
 for cmd in cloudflared caddy curl; do
@@ -26,9 +26,11 @@ source "$NVM_DIR/nvm.sh"
 kill_tree() {
     local child
     for child in $(pgrep -P "$1"); do kill_tree "$child"; done
-    kill "$1" 2>/dev/null
+    # A process may already be gone (e.g. a worker that died with its parent); that must not
+    # abort the cleanup, or set -e stops the trap and leaves the remaining jobs running
+    kill "$1" 2>/dev/null || true
 }
-trap 'echo; echo "Stopping ..."; for p in $(jobs -p); do kill_tree "$p"; done; wait 2>/dev/null' EXIT
+trap 'set +e; echo; echo "Stopping ..."; for p in $(jobs -p); do kill_tree "$p"; done; wait 2>/dev/null' EXIT
 
 # Waits until a tunnel log contains its https://….trycloudflare.com URL and prints it
 tunnel_url() {
@@ -36,6 +38,11 @@ tunnel_url() {
     for _ in $(seq 60); do
         url=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$log" | head -1 || true)
         [ -n "$url" ] && { echo "$url"; return; }
+        if grep -q 'status 429' "$log"; then
+            echo "Cloudflare refused a new quick tunnel (429, too many tunnels created recently)." >&2
+            echo "Wait a few minutes and run start.sh again." >&2
+            exit 1
+        fi
         sleep 1
     done
     echo "No tunnel URL after 60 s, see $log" >&2
@@ -63,7 +70,7 @@ sed -i -E "s#\"url\": \"[^\"]*/tools/makecode-sim/\?webble=1\"#\"url\": \"$DASHB
 grep -q "$DASHBOARD_URL/tools/makecode-sim/" "$PXTARGET" || { echo "Could not update $PXTARGET"; exit 1; }
 
 echo "3/4 Starting MakeCode (port 3232), the router (port 8080) and its tunnel"
-(nvm use 24 >/dev/null && cd "$DIR/pxt-calliope-fixBLE" && exec pxt serve --noBrowser --noauth) \
+(nvm use 24 >/dev/null && cd "$DIR/pxt-calliope" && exec pxt serve --noBrowser --noauth) \
     > "$LOGS/makecode.log" 2>&1 &
 caddy run --config "$DIR/Caddyfile" --adapter caddyfile > "$LOGS/caddy.log" 2>&1 &
 cloudflared tunnel --no-autoupdate --url http://localhost:8080 > "$LOGS/tunnel-makecode.log" 2>&1 &
