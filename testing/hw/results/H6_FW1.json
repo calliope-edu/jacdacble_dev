@@ -1,0 +1,136 @@
+{
+ "case": "H6",
+ "fw": "FW1",
+ "doc": "bursts of N echo commands back-to-back (RX queue is 5 deep)",
+ "started": "2026-12-11T18:32:38",
+ "params": {},
+ "duration_param": null,
+ "error": null,
+ "seconds": 20.9,
+ "checks": {
+  "burst_6_recovers": true,
+  "burst_6_missing_equals_rx_errors": true,
+  "burst_10_recovers": true,
+  "burst_10_missing_equals_rx_errors": true,
+  "burst_20_recovers": true,
+  "burst_20_missing_equals_rx_errors": true,
+  "burst_50_recovers": true,
+  "burst_50_missing_equals_rx_errors": true
+ },
+ "notes": [],
+ "data": {
+  "check_info": {
+   "burst_6_missing_equals_rx_errors": {
+    "missing": 0,
+    "rx_errors": 0
+   },
+   "burst_10_missing_equals_rx_errors": {
+    "missing": 0,
+    "rx_errors": 0
+   },
+   "burst_20_missing_equals_rx_errors": {
+    "missing": 0,
+    "rx_errors": 0
+   },
+   "burst_50_missing_equals_rx_errors": {
+    "missing": 0,
+    "rx_errors": 0
+   }
+  },
+  "bursts": [
+   {
+    "burst": 6,
+    "send_seconds": 0.003,
+    "write_errors": 0,
+    "replies": 6,
+    "missing": [],
+    "diag_delta": {
+     "bus_state": 0,
+     "bus_lo_error": 0,
+     "bus_uart_error": 0,
+     "bus_timeout_error": 0,
+     "packets_sent": 0,
+     "packets_received": 6,
+     "packets_dropped": 0,
+     "tx_frames": 18,
+     "tx_dropped": 0,
+     "rx_frames": 6,
+     "rx_errors": 0
+    },
+    "dropped_by_rx_frames": 0,
+    "recovery_echo_ok": true,
+    "recovery_rx_errors_delta": 0
+   },
+   {
+    "burst": 10,
+    "send_seconds": 0.005,
+    "write_errors": 0,
+    "replies": 10,
+    "missing": [],
+    "diag_delta": {
+     "bus_state": 0,
+     "bus_lo_error": 0,
+     "bus_uart_error": 0,
+     "bus_timeout_error": 0,
+     "packets_sent": 0,
+     "packets_received": 6,
+     "packets_dropped": 0,
+     "tx_frames": 22,
+     "tx_dropped": 0,
+     "rx_frames": 10,
+     "rx_errors": 0
+    },
+    "dropped_by_rx_frames": 0,
+    "recovery_echo_ok": true,
+    "recovery_rx_errors_delta": 0
+   },
+   {
+    "burst": 20,
+    "send_seconds": 0.006,
+    "write_errors": 0,
+    "replies": 20,
+    "missing": [],
+    "diag_delta": {
+     "bus_state": 0,
+     "bus_lo_error": 0,
+     "bus_uart_error": 0,
+     "bus_timeout_error": 0,
+     "packets_sent": 0,
+     "packets_received": 6,
+     "packets_dropped": 0,
+     "tx_frames": 32,
+     "tx_dropped": 0,
+     "rx_frames": 20,
+     "rx_errors": 0
+    },
+    "dropped_by_rx_frames": 0,
+    "recovery_echo_ok": true,
+    "recovery_rx_errors_delta": 0
+   },
+   {
+    "burst": 50,
+    "send_seconds": 0.015,
+    "write_errors": 0,
+    "replies": 50,
+    "missing": [],
+    "diag_delta": {
+     "bus_state": 0,
+     "bus_lo_error": 0,
+     "bus_uart_error": 0,
+     "bus_timeout_error": 0,
+     "packets_sent": 0,
+     "packets_received": 6,
+     "packets_dropped": 0,
+     "tx_frames": 62,
+     "tx_dropped": 0,
+     "rx_frames": 50,
+     "rx_errors": 0
+    },
+    "dropped_by_rx_frames": 0,
+    "recovery_echo_ok": true,
+    "recovery_rx_errors_delta": 0
+   }
+  ]
+ },
+ "pass": true
+}

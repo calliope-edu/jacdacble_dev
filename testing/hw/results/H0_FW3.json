@@ -1,0 +1,36 @@
+{
+ "case": "H0",
+ "fw": "FW3",
+ "hex": "/home/fynn/proj/calliope/JackDac_fixBLE/testing/fw/t-usb-only.app.hex",
+ "started": "2026-12-11T19:57:31",
+ "flash": {
+  "rc": 0,
+  "stdout": "[---|---|---|---|---|---|---|---|---|----]\n[========================================]\n[---|---|---|---|---|---|---|---|---|----]\n[========================================]\n",
+  "stderr": "0000460 I Loading /home/fynn/proj/calliope/JackDac_fixBLE/testing/fw/t-usb-only.app.hex [load_cmd]\n0000563 I Erasing... [loader]\n0008165 I Programming... [loader]\n0017465 I Erased 258048 bytes (63 sectors), programmed 258048 bytes (63 pages), identical 0 bytes (0 pages) at 14.91 kB/s [loader]\n"
+ },
+ "flash_s": 17.7,
+ "boot_lines": [
+  "BOOT,t-usb-only"
+ ],
+ "variant": "t-usb-only",
+ "statuses": [
+  -1
+ ],
+ "telemetry_samples": 9,
+ "last": {
+  "t": 1797015477.9764988,
+  "ms": 9276,
+  "status": -1,
+  "echo": 0,
+  "uart": 0,
+  "flood": 0
+ },
+ "panics": [],
+ "reboots": [
+  "BOOT line"
+ ],
+ "other_lines": [
+  "BOOT,t-usb-only               "
+ ],
+ "pass": true
+}

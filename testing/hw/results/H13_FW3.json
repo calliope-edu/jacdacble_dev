@@ -1,0 +1,66 @@
+{
+ "case": "H13",
+ "fw": "FW3",
+ "doc": "WebUSB bridge emulation via pyocd (JDmx buffer, irqn, read frames, inject echo)",
+ "started": "2026-12-11T19:57:59",
+ "params": {
+  "ble": "0"
+ },
+ "duration_param": null,
+ "error": null,
+ "seconds": 5.2,
+ "checks": {
+  "magic_found": true,
+  "found_via_stacktop_pointer": true,
+  "irqn_is_SWI3_EGU3_23": true,
+  "bridge_irq_prio_7_enabled": true,
+  "frames_flow": true,
+  "crc_valid": true,
+  "injected_echo_answered": true,
+  "no_panic_no_reboot": true
+ },
+ "notes": [],
+ "data": {
+  "bridge": {
+   "base": "0x20007340",
+   "irqn": 23,
+   "via_pointer": true
+  },
+  "check_info": {
+   "irqn_is_SWI3_EGU3_23": {
+    "irqn": 23
+   }
+  },
+  "nvic_irqn": {
+   "enabled": true,
+   "prio": 7
+  },
+  "recv_marker_was_0xff": true,
+  "frames_from_device": 15,
+  "crc_bad": 0,
+  "device_id": "0xc7fbd247529ed4bc",
+  "service_classes": [
+   "0x70f",
+   "0x12dc1fca",
+   "0x16c7466a"
+  ],
+  "injects": 10,
+  "injected_echo_answered": 10,
+  "ble_saw_usb_injected_command": 0,
+  "ble_saw_reply_to_usb_command": 0,
+  "serial": {
+   "telemetry_samples": 5,
+   "reboots": [],
+   "panics": [],
+   "last": {
+    "t": 1797015484.002912,
+    "ms": 15304,
+    "status": -1,
+    "echo": 10,
+    "uart": 0,
+    "flood": 0
+   }
+  }
+ },
+ "pass": true
+}

@@ -1,0 +1,53 @@
+# S3 review: packaging (C2/C4/C6), jacdac-ts (C7), dashboard/editor (C8)
+
+Date 2026-12-11. Static review plus local unit test run. No sources modified, no hardware touched.
+
+## Part A: pxt-jacdac-bleFix packaging (HEAD 7e0802de4)
+
+1. Dependency references (102 pxt.json incl. tools/*, all 1.9.42)
+   - No `jacdac/pxt-jacdac` (any case) left in any pxt.json. All jacdac deps are `github:Flynsky/pxt-jacdac-bleFix[/sub]`, no `#branch`, no `file:`/workspace refs, no case variants. [Info, high]
+   - Only non-fork github refs: tools/farm-beats `microsoft/pxt-data-streamer`, tools/microbit-jukebox + microbit-oob `makecode-extensions/WhaleySansFont#v1.1.0`. Legitimate third-party. [Info]
+   - Missing subpath: azure-iot-hub-health-server/pxt.json -> `.../pxt-jacdac-bleFix/jacdac-azure-iot-hub-health`; the directory is `azure-iot-hub-health/`. Inherited from upstream (was `jacdac/pxt-jacdac/jacdac-azure-iot-hub-health`), only supportedTargets=maker. [Minor, high]
+   - 91 tracked `*/pxt.g.json` (generated client templates) still say `github:jacdac/pxt-jacdac`. Nothing in the repo reads them (grep: only the files themselves), pxt reads pxt.json only. Risk only if a codegen step regenerates pxt.json from them. [Minor, medium]
+   - Other textual leftovers: sim/state.ts, routing.ts, jdsim.ts use the string "jacdac/pxt-jacdac" as simulator message channel (must stay, the pxtarget.json channel key matches it). README.md line 10 still points to upstream. [Info]
+   - links.json (mkc local links) is the old upstream list and does not contain `jacdac-all-modules` / `jacdac-bluetooth-transport` (the latter has its own mkc.json). [Info]
+   - version.ts says v1.9.35 while pxt.json = 1.9.42 (same at base, pre-existing). [Info]
+2. all-modules (67 module deps + core + jacdac)
+   - Every dependency path exists, and every dep key equals the sub-package's `name` (including the upstream typo `jacdac-magnetomer`).
+   - Not included although they are module clients with microbit/calliopemini support: codal-message-bus, codal-message-bus-server, led-server, servo-server, sensor-aggregator, servers, azure-iot-hub-health (servers/infrastructure, deliberate). Missing client-style modules that exist in the repo for the targets: none found among the sensor/actuator clients.
+   - Real defect: `jacdac-tcp` supportedTargets = [arcade, maker, calliopemini], no `microbit`, but all-modules claims microbit+calliopemini. On micro:bit the dependency is on an unsupported package (may be filtered/warn or fail in the editor). Fine on Calliope. [Minor, medium; not verified in a real build]
+   - Name clashes: my scan of top-level exported identifiers shows only enum-member noise, no real top-level clash (each module has its own `modules.<x>Client` namespace). Not build-verified. [Info, low-medium]
+   - README is correct and warns against mixing with upstream modules. all-modules.ts only has comments, which is OK (empty-bodied package). Flash cost claim (unused clients removed) is plausible but unmeasured.
+3. Yotta config merge
+   - bluetooth-transport sets `config`: JACDAC_BLE_TRANSPORT=1, microbit-dal.bluetooth.enabled=1. The pxt-calliope `bluetooth` extension sets config enabled=1 (identical value -> no conflict per pxtlib 8295-8305 and 16534). Target core (libs/core, core-mini-codal) only has `optionalConfig`/userConfigs for bluetooth, so no conflict with it either. [high]
+   - Root pxt.json (632232aa8) no longer has config enabled=0; it moved to `optionalConfig` (enabled=0). pxtlib applies optionalConfig "last wins" and then overlays hard config (`jsonCopyFrom(optSettings, currSettings)`), so: jacdac-only -> BLE off (as before); jacdac+bluetooth ext or +transport -> enabled=1 wins. Config merge OK. One residual: the project-level setting "userConfigs" `bluetooth.enabled=0` (No-BLE option in core) in a project with transport/bluetooth ext will still give a legitimate conflict; expected. [Info]
+   - Ordering caveat: the root optionalConfig only beats core's optional enabled=1 if jacdac is processed after core. Dependencies order is core first, so OK. [Info, medium]
+   - `pxt.json_` -> `pxt.json` is a git rename (E30a990e5): previously pxt ignored the package (underscore), now it is a real package; it adds mkc.json (links jacdac -> `..`, targetWebsite calliope v6) so `mkc` local builds resolve the parent. Consequence: none negative; `built/` dir inside is gitignored and holds local hexes only. `testFiles: [test.ts]` fine; test.ts uses `jacdac.__bleStatus()`, which exists.
+   - jdble.ts is in root `files` (added by 632232aa8); in root fileDependencies it has no target condition, but shim body returns -1 and jdble.cpp defines `__bleStatus` outside the `#ifdef` (JDBLE_COMPILED) so every target links; sim uses the TS body. [Info, high]
+   - bluetooth-transport README claims "up to 10 frames" queue (JD_BLE_MAX_TX_QUEUE=10): consistent.
+4. Versions: all 102 pxt.json = 1.9.42 (root, all-modules, bluetooth-transport included). Consistent. bluetooth-transport depends on unpinned fork (no #sha), so users get the moving default branch: fine for MakeCode but breaks reproducibility. [Info]
+
+## Part B: jacdac-ts (HEAD 5728530b, one commit after C7 10cf7f51: "Reconnect reliably", reviewed too)
+
+1. Tests: `mocha -r ts-node/register tests/bluetoothchunks.spec.ts` with local node_modules (TS_NODE_PROJECT=tests/tsconfig.json). Node 20.20.2: 13 passing, 0 failing. Node 14.21.3: 13 passing. Includes "matches the firmware's chunking byte for byte" and "reassembles frames chunked by the firmware".
+2. Type-check: `tsc --noEmit -p tsconfig.json` refuses (TS5053 emitDeclarationOnly vs noEmit), config problem not code. mocha/ts-node transpiled the chunk files fine; full tsc of bluetooth.ts not completed (could be run with --emitDeclarationOnly to a tmp outDir, not done). [Info]
+3. Review
+   - Chunk encoding vs JacdacBLE.cpp pumpTx/rxChunk: identical. byte0 = (total&0x7f)|0x80 on first chunk, byte1 = remaining (total-1..0), 18 data bytes, 20-byte chunk. UUID mapping consistent: TS "RX" const f8530002 = firmware TX (notify, device->PC); TS "TX" const f8530003 = firmware RX (write). Confusing naming but correct. [high]
+   - Reassembler vs firmware rxChunk: same rejects (total 0, remaining != total-1, out-of-sequence, overflow). Differences: TS accepts chunk data > 18 bytes (firmware rejects len>20) -> only matters with larger MTU; TS performs no frame-size/header check, relies on bus.processFrame CRC (handleFrame skipCrc=false). [Info]
+   - Device filter: `namePrefix` "BBC micro:bit" and "Calliope mini" as OR filters, optionalServices has the Jacdac service. OK. A renamed or unnamed device is not listable (by design). [Info]
+   - pulse: handleFrame sets _lastReceivedTime (previously never set -> disconnect after 1 s). Timeout 3 s via `pulseTimeout` getter. Correct. If nothing was ever received (`_lastReceivedTime` undefined) pulse loss calls disconnect(true) -> now starts a 30 s retry loop, OK.
+   - Write queue: max 32 pending, drops newest silently while returning a resolved promise (caller sees success) [Minor]. Retry on /in progress/i is bounded: 5 retries with 5,10,...25 ms (75 ms total), NOT infinite; after that frame is dropped. Window may be short for a real Chrome busy state, frame remainder is lost (firmware discards, rx_errors++). [Minor, medium]
+   - Frame stop on link change (characteristic identity check) good. Write errors swallowed, only debug-logged.
+   - Race (HEAD): in connectAttemptAsync no `check()` after `bleRequestDevice`/`bleGetDevices`; a superseded attempt still assigns `this._device`/`_lastDevice` (e.g. user cancels while chooser open, then a new attempt starts). Later check() calls abort before commit, but `_device` may point at the wrong device. [Minor, medium]
+   - Reconnect reuse: `_lastDevice` reused if getDevices() lacks it; fine. handleDisconnected schedules reconnect twice (disconnect(true) already does) - harmless; connect clears timer. Reconnect window 30 s, 2 s interval, aborts on user disconnect. No infinite loops found.
+   - New listener is added in the attempt before commit and removed on failure; on success disconnect event is attached only after commit (intended).
+
+## Part C: dashboard + editor (static)
+
+- jacdac-docs providerbus.ts: `(!toolsMakecode || webble==="1")`; `webble=0` still wins; ok. Other makecode pages unaffected unless ?webble=1. With webble=1 on /tools/makecode-sim/, WebUSB/Serial stay disabled, only BT in connect UI. `showConnect={Flags.webBluetooth}` is read at render, Flags set at module load: ok. [Info, high]
+- ConnectTransportDialog: BT shown when supported+enabled; `devices?.map` guard added. For BT the icon list is empty (no catalog device) so only the label shows; fine.
+- gatsby-node.js ReactRefresh patch: include is tested before exclude in getModuleSystem, so `{include: react-jacdac, exclude: /./}` means ESM only for react-jacdac, rest CJS. Correct for plugin 0.5.7; dev only. Relies on constructor name "ReactRefreshPlugin" (silently no-op otherwise). [Info]
+- pxt-calliope extension.tsx createFrame wrapper: patches SimulatorDriver.prototype.createFrame, only touches iframes whose src matches /tools/makecode-sim/; merge with existing allow ("autoplay;microphone") gives "autoplay;microphone;bluetooth"; regex avoids duplicates; other extension frames (robot, main sim) untouched; fails soft if `window.pxsim` not yet loaded when initExtensionsAsync runs (only logs, bluetooth then silently unavailable, [Minor, low-medium]). Space-separated existing allow lists (`autoplay; microphone`) are matched by the regex too. Works only if sim frame is created via createFrame (pxt-core 159481: sets allow='autoplay;microphone', sandbox allow-same-origin allow-scripts; wrapper.firstElementChild is the iframe, so querySelector works).
+- pxtarget.json (committed a485112c): messageSimulators "jacdac/pxt-jacdac" url hard-coded `https://192.168.86.48:8444/tools/makecode-sim/?webble=1` (private LAN IP); working tree has an uncommitted change to a trycloudflare.com URL. Both are dev-only endpoints, must not ship; for release use https://jacdac.github.io/jacdac-docs/tools/makecode-sim/?webble=1 (no localHostUrl). `new URL(url)` + searchParams.set keep `webble=1`. [Major for release, high; Info for local testing]
+- targetconfig.json: simx entry for jacdac/pxt-jacdac replaced by `{}`: removes upstream sha/devUrl so MakeCode no longer pulls the upstream simx; consistent with the fork, but the key is the sim channel, not the repo, so it applies to the fork as well. [Info]
+- jacdac-docs submodule pointer HEAD = 5728530b = jacdac-ts HEAD (includes the extra reconnect commit); docs-01.diff shows older pointer 95b5ec21 (diff is stale vs HEAD). [Info]

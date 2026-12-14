@@ -1,0 +1,122 @@
+{
+ "case": "H5",
+ "fw": "FW1",
+ "doc": "closed-loop echo throughput/latency per payload size (duration per size)",
+ "started": "2026-12-11T18:30:34",
+ "params": {},
+ "duration_param": 30.0,
+ "error": null,
+ "seconds": 124.1,
+ "checks": {
+  "size_16_no_loss": true,
+  "size_64_no_loss": true,
+  "size_128_no_loss": true,
+  "size_232_no_loss": true
+ },
+ "notes": [],
+ "data": {
+  "sizes": {
+   "16": {
+    "sent": 982,
+    "ok": 982,
+    "lost": 0,
+    "loss_pct": 0.0,
+    "frames_per_s": 32.684763746079426,
+    "bytes_per_s": 522.9562199372708,
+    "rtt_median_ms": 29.91175250008382,
+    "rtt_p95_ms": 31.441851999261416,
+    "rtt_max_ms": 71.78916500015475,
+    "diag_delta": {
+     "bus_state": 0,
+     "bus_lo_error": 0,
+     "bus_uart_error": 0,
+     "bus_timeout_error": 0,
+     "packets_sent": 0,
+     "packets_received": 58,
+     "packets_dropped": 0,
+     "tx_frames": 1098,
+     "tx_dropped": 0,
+     "rx_frames": 982,
+     "rx_errors": 0
+    },
+    "tx_dropped_delta": 0
+   },
+   "64": {
+    "sent": 973,
+    "ok": 973,
+    "lost": 0,
+    "loss_pct": 0.0,
+    "frames_per_s": 32.430125946313176,
+    "bytes_per_s": 2075.5280605640432,
+    "rtt_median_ms": 29.889546998674632,
+    "rtt_p95_ms": 31.865269998888834,
+    "rtt_max_ms": 61.19935999959125,
+    "diag_delta": {
+     "bus_state": 0,
+     "bus_lo_error": 0,
+     "bus_uart_error": 0,
+     "bus_timeout_error": 0,
+     "packets_sent": 0,
+     "packets_received": 58,
+     "packets_dropped": 0,
+     "tx_frames": 1090,
+     "tx_dropped": 0,
+     "rx_frames": 973,
+     "rx_errors": 0
+    },
+    "tx_dropped_delta": 0
+   },
+   "128": {
+    "sent": 949,
+    "ok": 949,
+    "lost": 0,
+    "loss_pct": 0.0,
+    "frames_per_s": 31.611295615536317,
+    "bytes_per_s": 4046.2458387886486,
+    "rtt_median_ms": 29.85088499917765,
+    "rtt_p95_ms": 44.64991600070789,
+    "rtt_max_ms": 74.99757799996587,
+    "diag_delta": {
+     "bus_state": 0,
+     "bus_lo_error": 1,
+     "bus_uart_error": 0,
+     "bus_timeout_error": 0,
+     "packets_sent": 0,
+     "packets_received": 56,
+     "packets_dropped": 0,
+     "tx_frames": 1065,
+     "tx_dropped": 0,
+     "rx_frames": 949,
+     "rx_errors": 0
+    },
+    "tx_dropped_delta": 0
+   },
+   "232": {
+    "sent": 489,
+    "ok": 489,
+    "lost": 0,
+    "loss_pct": 0.0,
+    "frames_per_s": 16.274726276124973,
+    "bytes_per_s": 3775.7364960609934,
+    "rtt_median_ms": 59.76720200123964,
+    "rtt_p95_ms": 74.73300800120342,
+    "rtt_max_ms": 107.08436500135576,
+    "diag_delta": {
+     "bus_state": 0,
+     "bus_lo_error": 0,
+     "bus_uart_error": 0,
+     "bus_timeout_error": 0,
+     "packets_sent": 0,
+     "packets_received": 58,
+     "packets_dropped": 0,
+     "tx_frames": 606,
+     "tx_dropped": 0,
+     "rx_frames": 489,
+     "rx_errors": 0
+    },
+    "tx_dropped_delta": 0
+   }
+  }
+ },
+ "pass": true
+}

@@ -1,0 +1,36 @@
+{
+ "case": "H18",
+ "fw": "FW1",
+ "doc": "reset DUT while subscribed: host sees disconnect, reconnect works",
+ "started": "2026-12-11T18:51:10",
+ "params": {},
+ "duration_param": null,
+ "error": null,
+ "seconds": 13.1,
+ "checks": {
+  "echo_before": true,
+  "host_saw_disconnect": true,
+  "echo_after_reset": true,
+  "reboot_detected_on_serial": true
+ },
+ "notes": [],
+ "data": {
+  "disconnect_seen_after_s": 4.0,
+  "serial": {
+   "telemetry_samples": 12,
+   "reboots": [
+    "BOOT line"
+   ],
+   "panics": [],
+   "last": {
+    "t": 1797011483.8276114,
+    "ms": 11228,
+    "status": 4,
+    "echo": 1,
+    "uart": 0,
+    "flood": 0
+   }
+  }
+ },
+ "pass": true
+}

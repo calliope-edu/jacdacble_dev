@@ -1,0 +1,46 @@
+{
+ "case": "H19",
+ "fw": "FW5a",
+ "doc": "status value + GATT services (Jacdac present? which BLE services registered)",
+ "started": "2026-12-11T19:59:02",
+ "params": {},
+ "duration_param": null,
+ "error": null,
+ "seconds": 8.4,
+ "checks": {
+  "no_panic_no_reboot": true,
+  "connected_and_discovered": true
+ },
+ "notes": [],
+ "data": {
+  "services": [
+   "gatt",
+   "partial-flashing",
+   "jacdac",
+   "devinfo",
+   "uart(NUS)",
+   "dfu"
+  ],
+  "status_disconnected": 3,
+  "has_jacdac": true,
+  "diag_len": 44,
+  "status_subscribed": 4,
+  "frames": 12,
+  "echo": true,
+  "uart_echo": true,
+  "serial": {
+   "telemetry_samples": 8,
+   "reboots": [],
+   "panics": [],
+   "last": {
+    "t": 1797015550.5550992,
+    "ms": 18436,
+    "status": 4,
+    "echo": 1,
+    "uart": 1,
+    "flood": 0
+   }
+  }
+ },
+ "pass": true
+}

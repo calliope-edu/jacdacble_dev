@@ -1,0 +1,462 @@
+{
+ "case": "H14",
+ "fw": "FW3",
+ "doc": "NVIC inspection vs S1 P1-P11: priorities, ISER idle/in-crit classification, jd_crit_depth",
+ "started": "2026-12-11T19:58:04",
+ "params": {
+  "hex": "../fw/t-usb-only.app.hex",
+  "ble_on": "0"
+ },
+ "duration_param": null,
+ "error": null,
+ "seconds": 11.6,
+ "checks": {
+  "ip_UARTE1_40": true,
+  "ip_UARTE0_2": true,
+  "ip_GPIOTE_6": true,
+  "ip_TIMER1_9": true,
+  "ip_SWI3_23": true,
+  "SWI3_enabled": true,
+  "P8_idle_bits_set_start": true,
+  "P8_P9_end_snapshot_no_lost_irq": true,
+  "P9_UARTE1_enabled_idle": true,
+  "P11_sd_bits_constant_excl_RADIO_TIMER0": true,
+  "no_anomalous_iser_samples": true,
+  "no_permanent_irq_loss": true,
+  "P10_depth_mostly_0": true,
+  "P10_depth_le_4": true,
+  "no_panic_no_reboot": true
+ },
+ "notes": [],
+ "data": {
+  "snapshot": {
+   "iser": [
+    209715908,
+    260
+   ],
+   "ispr": [
+    1024,
+    64
+   ],
+   "iabr": [
+    0,
+    0
+   ],
+   "ip_raw": [
+    0,
+    128,
+    64,
+    0,
+    0,
+    0,
+    64,
+    160,
+    0,
+    224,
+    160,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    224,
+    0,
+    0,
+    96,
+    96,
+    160,
+    0,
+    0,
+    0,
+    0,
+    128,
+    96,
+    0,
+    0,
+    0,
+    0,
+    0,
+    64,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "prio": [
+    0,
+    4,
+    2,
+    0,
+    0,
+    0,
+    2,
+    5,
+    0,
+    7,
+    5,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    7,
+    0,
+    0,
+    3,
+    3,
+    5,
+    0,
+    0,
+    0,
+    0,
+    4,
+    3,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "enabled": [
+    2,
+    6,
+    7,
+    9,
+    23,
+    26,
+    27,
+    34,
+    40
+   ],
+   "interest": {
+    "UARTE0_UART0": {
+     "irq": 2,
+     "enabled": true,
+     "prio": 2
+    },
+    "UARTE1": {
+     "irq": 40,
+     "enabled": true,
+     "prio": 2
+    },
+    "SWI3_EGU3": {
+     "irq": 23,
+     "enabled": true,
+     "prio": 7
+    },
+    "SWI2_EGU2": {
+     "irq": 22,
+     "enabled": false,
+     "prio": 0
+    }
+   }
+  },
+  "snapshot_end": {
+   "iser": [
+    209715908,
+    260
+   ],
+   "ispr": [
+    1024,
+    64
+   ],
+   "iabr": [
+    0,
+    0
+   ],
+   "ip_raw": [
+    0,
+    128,
+    64,
+    0,
+    0,
+    0,
+    64,
+    160,
+    0,
+    224,
+    160,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    224,
+    0,
+    0,
+    96,
+    96,
+    160,
+    0,
+    0,
+    0,
+    0,
+    128,
+    96,
+    0,
+    0,
+    0,
+    0,
+    0,
+    64,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "prio": [
+    0,
+    4,
+    2,
+    0,
+    0,
+    0,
+    2,
+    5,
+    0,
+    7,
+    5,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    7,
+    0,
+    0,
+    3,
+    3,
+    5,
+    0,
+    0,
+    0,
+    0,
+    4,
+    3,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "enabled": [
+    2,
+    6,
+    7,
+    9,
+    23,
+    26,
+    27,
+    34,
+    40
+   ],
+   "interest": {
+    "UARTE0_UART0": {
+     "irq": 2,
+     "enabled": true,
+     "prio": 2
+    },
+    "UARTE1": {
+     "irq": 40,
+     "enabled": true,
+     "prio": 2
+    },
+    "SWI3_EGU3": {
+     "irq": 23,
+     "enabled": true,
+     "prio": 7
+    },
+    "SWI2_EGU2": {
+     "irq": 22,
+     "enabled": false,
+     "prio": 0
+    }
+   }
+  },
+  "ip": {
+   "UARTE1_40": {
+    "start": "0x40",
+    "end": "0x40"
+   },
+   "UARTE0_2": {
+    "start": "0x40",
+    "end": "0x40"
+   },
+   "GPIOTE_6": {
+    "start": "0x40",
+    "end": "0x40"
+   },
+   "TIMER1_9": {
+    "start": "0xe0",
+    "end": "0xe0"
+   },
+   "SWI3_23": {
+    "start": "0xe0",
+    "end": "0xe0"
+   },
+   "SWI2_22": {
+    "start": "0x00",
+    "end": "0x00"
+   },
+   "RTC1_17": {
+    "start": "0x00",
+    "end": "0x00"
+   }
+  },
+  "depth_addr": "0x20003a18",
+  "sampling": {
+   "samples": 200,
+   "classes": {
+    "idle": 199,
+    "in_crit": 0,
+    "torn": 0,
+    "timer1_capture": 1,
+    "anomaly": 0
+   },
+   "anomalies": [],
+   "baseline_app_iser0": "0c8002c4",
+   "baseline_iser1": "00000104",
+   "idle_app_variants": {
+    "0c8002c4": 199,
+    "0c8000c4": 1
+   },
+   "sd_bits_seen": [
+    "00000000"
+   ],
+   "crit_depth_hist": {
+    "0": 200
+   },
+   "saved0_seen_in_crit": [],
+   "sd_bits_seen_excl_radio_timer0": [
+    "00000000"
+   ]
+  },
+  "traffic": {
+   "sent": 0,
+   "ok": 0
+  },
+  "check_info": {
+   "ip_UARTE1_40": {
+    "start": 64,
+    "end": 64
+   },
+   "ip_UARTE0_2": {
+    "start": 64,
+    "end": 64
+   },
+   "ip_GPIOTE_6": {
+    "start": 64,
+    "end": 64
+   },
+   "ip_TIMER1_9": {
+    "start": 224,
+    "end": 224
+   },
+   "ip_SWI3_23": {
+    "start": 224,
+    "end": 224
+   },
+   "ip_RTC1_17": {
+    "start": 0,
+    "end": 0
+   },
+   "P8_idle_bits_set_start": {
+    "base": "0c8002c4"
+   },
+   "P8_P9_end_snapshot_no_lost_irq": {
+    "end0": "0c8002c4",
+    "end1": "00000104"
+   },
+   "P9_UARTE1_enabled_idle": {
+    "base1": "00000104"
+   },
+   "P11_sd_bits_constant_excl_RADIO_TIMER0": {
+    "seen": [
+     "00000000"
+    ]
+   },
+   "no_anomalous_iser_samples": {
+    "classes": {
+     "idle": 199,
+     "in_crit": 0,
+     "torn": 0,
+     "timer1_capture": 1,
+     "anomaly": 0
+    }
+   },
+   "P10_depth_mostly_0": {
+    "hist": {
+     "0": 200
+    }
+   }
+  },
+  "depth_iser_mismatch": 0,
+  "serial": {
+   "telemetry_samples": 11,
+   "reboots": [],
+   "panics": [],
+   "last": {
+    "t": 1797015495.054197,
+    "ms": 26356,
+    "status": -1,
+    "echo": 10,
+    "uart": 0,
+    "flood": 0
+   }
+  }
+ },
+ "pass": true,
+ "checks_na": {
+  "ip_RTC1_17": "S1 P7 applies to BLE builds only; FW3 has no SoftDevice (SD ISER bits 0, SWI2 IP 0x00/disabled, RTC1 IP 0x00/disabled, not advertising)"
+ }
+}

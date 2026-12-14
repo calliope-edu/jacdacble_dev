@@ -1,0 +1,176 @@
+{
+ "case": "H16",
+ "fw": "FW4",
+ "doc": "FW4: Jacdac self-flood (firmware) + BLE UART flood, watch for panic 070 / reboots (default 600 s)",
+ "started": "2026-12-11T19:45:36",
+ "params": {},
+ "duration_param": null,
+ "error": null,
+ "seconds": 604.8,
+ "checks": {
+  "link_stayed_up": true,
+  "uart_echoes_flow": true,
+  "no_panic_no_reboot": true,
+  "telemetry_alive": true,
+  "self_flood_progressing": true
+ },
+ "notes": [],
+ "data": {
+  "stats": {
+   "uart_sent": 136635,
+   "uart_echoed": 26,
+   "reconnects": 0,
+   "write_errors": 0
+  },
+  "timeline": [
+   {
+    "t": 60,
+    "uart_sent": 13645,
+    "echoed": 26,
+    "tele": {
+     "t": 1797014796.7960896,
+     "ms": 97912,
+     "status": -1,
+     "echo": 3963,
+     "uart": 27,
+     "flood": 3963
+    }
+   },
+   {
+    "t": 120,
+    "uart_sent": 27325,
+    "echoed": 26,
+    "tele": {
+     "t": 1797014856.271159,
+     "ms": 157388,
+     "status": -1,
+     "echo": 6352,
+     "uart": 27,
+     "flood": 6352
+    }
+   },
+   {
+    "t": 180,
+    "uart_sent": 40990,
+    "echoed": 26,
+    "tele": {
+     "t": 1797014916.7781305,
+     "ms": 217896,
+     "status": -1,
+     "echo": 8789,
+     "uart": 27,
+     "flood": 8789
+    }
+   },
+   {
+    "t": 240,
+    "uart_sent": 54615,
+    "echoed": 26,
+    "tele": {
+     "t": 1797014976.2530525,
+     "ms": 277372,
+     "status": -1,
+     "echo": 11181,
+     "uart": 27,
+     "flood": 11181
+    }
+   },
+   {
+    "t": 300,
+    "uart_sent": 68240,
+    "echoed": 26,
+    "tele": {
+     "t": 1797015036.7322109,
+     "ms": 337852,
+     "status": -1,
+     "echo": 13614,
+     "uart": 27,
+     "flood": 13614
+    }
+   },
+   {
+    "t": 360,
+    "uart_sent": 81895,
+    "echoed": 26,
+    "tele": {
+     "t": 1797015096.2163055,
+     "ms": 397332,
+     "status": -1,
+     "echo": 16001,
+     "uart": 27,
+     "flood": 16001
+    }
+   },
+   {
+    "t": 420,
+    "uart_sent": 95570,
+    "echoed": 26,
+    "tele": {
+     "t": 1797015156.7063804,
+     "ms": 457828,
+     "status": -1,
+     "echo": 18429,
+     "uart": 27,
+     "flood": 18429
+    }
+   },
+   {
+    "t": 480,
+    "uart_sent": 109265,
+    "echoed": 26,
+    "tele": {
+     "t": 1797015216.17741,
+     "ms": 517300,
+     "status": -1,
+     "echo": 20820,
+     "uart": 27,
+     "flood": 20820
+    }
+   },
+   {
+    "t": 540,
+    "uart_sent": 122950,
+    "echoed": 26,
+    "tele": {
+     "t": 1797015276.66557,
+     "ms": 577788,
+     "status": -1,
+     "echo": 23255,
+     "uart": 27,
+     "flood": 23255
+    }
+   },
+   {
+    "t": 600,
+    "uart_sent": 136635,
+    "echoed": 26,
+    "tele": {
+     "t": 1797015336.1325734,
+     "ms": 637256,
+     "status": -1,
+     "echo": 25642,
+     "uart": 27,
+     "flood": 25642
+    }
+   }
+  ],
+  "serial": {
+   "telemetry_samples": 597,
+   "reboots": [],
+   "panics": [],
+   "last": {
+    "t": 1797015338.148659,
+    "ms": 639272,
+    "status": -1,
+    "echo": 25723,
+    "uart": 27,
+    "flood": 25723
+   }
+  },
+  "flood_first_last": [
+   1571,
+   25723
+  ]
+ },
+ "pass": true
+}

@@ -1,0 +1,188 @@
+{
+ "case": "H1",
+ "fw": "FW1",
+ "doc": "GATT discovery: service/char UUIDs, properties, DIAG length",
+ "started": "2026-12-11T18:25:49",
+ "params": {},
+ "duration_param": null,
+ "error": null,
+ "seconds": 3.2,
+ "checks": {
+  "service_present": true,
+  "tx_notify": true,
+  "rx_write_and_wwr": true,
+  "diag_read": true,
+  "diag_len_44": true
+ },
+ "notes": [],
+ "data": {
+  "tries": 1,
+  "gatt": [
+   {
+    "uuid": "f8530001-a97f-49f5-a554-3e373fbea2d5",
+    "handle": 29,
+    "chars": [
+     {
+      "uuid": "f8530002-a97f-49f5-a554-3e373fbea2d5",
+      "handle": 30,
+      "props": [
+       "notify"
+      ],
+      "descriptors": [
+       "00002902-0000-1000-8000-00805f9b34fb"
+      ]
+     },
+     {
+      "uuid": "f8530003-a97f-49f5-a554-3e373fbea2d5",
+      "handle": 33,
+      "props": [
+       "write-without-response",
+       "write"
+      ],
+      "descriptors": []
+     },
+     {
+      "uuid": "f8530004-a97f-49f5-a554-3e373fbea2d5",
+      "handle": 35,
+      "props": [
+       "read"
+      ],
+      "descriptors": []
+     }
+    ]
+   },
+   {
+    "uuid": "00001801-0000-1000-8000-00805f9b34fb",
+    "handle": 10,
+    "chars": [
+     {
+      "uuid": "00002a05-0000-1000-8000-00805f9b34fb",
+      "handle": 11,
+      "props": [
+       "indicate"
+      ],
+      "descriptors": [
+       "00002902-0000-1000-8000-00805f9b34fb"
+      ]
+     }
+    ]
+   },
+   {
+    "uuid": "e97dd91d-251d-470a-a062-fa1922dfa9a8",
+    "handle": 18,
+    "chars": [
+     {
+      "uuid": "e97d3b10-251d-470a-a062-fa1922dfa9a8",
+      "handle": 19,
+      "props": [
+       "write-without-response",
+       "notify"
+      ],
+      "descriptors": [
+       "00002902-0000-1000-8000-00805f9b34fb"
+      ]
+     }
+    ]
+   },
+   {
+    "uuid": "6e400001-b5a3-f393-e0a9-e50e24dcca9e",
+    "handle": 37,
+    "chars": [
+     {
+      "uuid": "6e400003-b5a3-f393-e0a9-e50e24dcca9e",
+      "handle": 38,
+      "props": [
+       "write-without-response",
+       "write"
+      ],
+      "descriptors": []
+     },
+     {
+      "uuid": "6e400002-b5a3-f393-e0a9-e50e24dcca9e",
+      "handle": 40,
+      "props": [
+       "indicate"
+      ],
+      "descriptors": [
+       "00002902-0000-1000-8000-00805f9b34fb"
+      ]
+     }
+    ]
+   },
+   {
+    "uuid": "0000180a-0000-1000-8000-00805f9b34fb",
+    "handle": 22,
+    "chars": [
+     {
+      "uuid": "00002a24-0000-1000-8000-00805f9b34fb",
+      "handle": 23,
+      "props": [
+       "read"
+      ],
+      "descriptors": []
+     },
+     {
+      "uuid": "00002a26-0000-1000-8000-00805f9b34fb",
+      "handle": 27,
+      "props": [
+       "read"
+      ],
+      "descriptors": []
+     },
+     {
+      "uuid": "00002a25-0000-1000-8000-00805f9b34fb",
+      "handle": 25,
+      "props": [
+       "read"
+      ],
+      "descriptors": []
+     }
+    ]
+   },
+   {
+    "uuid": "0000fe59-0000-1000-8000-00805f9b34fb",
+    "handle": 14,
+    "chars": [
+     {
+      "uuid": "8ec90004-f315-4f60-9fb8-838830daea50",
+      "handle": 15,
+      "props": [
+       "write",
+       "indicate"
+      ],
+      "descriptors": [
+       "00002902-0000-1000-8000-00805f9b34fb"
+      ]
+     }
+    ]
+   }
+  ],
+  "check_info": {
+   "rx_write_and_wwr": {
+    "props": [
+     "write-without-response",
+     "write"
+    ]
+   },
+   "diag_len_44": {
+    "len": 44
+   }
+  },
+  "diag": {
+   "bus_state": 0,
+   "bus_lo_error": 0,
+   "bus_uart_error": 0,
+   "bus_timeout_error": 0,
+   "packets_sent": 0,
+   "packets_received": 52,
+   "packets_dropped": 0,
+   "tx_frames": 0,
+   "tx_dropped": 0,
+   "rx_frames": 0,
+   "rx_errors": 0,
+   "_len": 44
+  },
+  "has_nus": true
+ },
+ "pass": true
+}

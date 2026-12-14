@@ -1,0 +1,50 @@
+{
+ "case": "H8",
+ "fw": "FW1",
+ "doc": "DIAG reads under traffic: monotonic counters, reconcile with host counts",
+ "started": "2026-12-11T18:39:19",
+ "params": {},
+ "duration_param": null,
+ "error": null,
+ "seconds": 25.3,
+ "checks": {
+  "counters_monotonic": true,
+  "rx_frames_matches_host_sent": true,
+  "tx_frames_matches_host_received": true
+ },
+ "notes": [],
+ "data": {
+  "reads": 203,
+  "violations": [],
+  "traffic": {
+   "sent": 499,
+   "ok": 499
+  },
+  "diag_delta": {
+   "bus_state": 0,
+   "bus_lo_error": 0,
+   "bus_uart_error": 0,
+   "bus_timeout_error": 0,
+   "packets_sent": 0,
+   "packets_received": 40,
+   "packets_dropped": 0,
+   "tx_frames": 581,
+   "tx_dropped": 0,
+   "rx_frames": 499,
+   "rx_errors": 0
+  },
+  "host_frames_received": 581,
+  "host_frames_sent": 499,
+  "check_info": {
+   "rx_frames_matches_host_sent": {
+    "dev": 499,
+    "host": 499
+   },
+   "tx_frames_matches_host_received": {
+    "dev": 581,
+    "host": 581
+   }
+  }
+ },
+ "pass": true
+}

@@ -1,0 +1,17 @@
+{
+ "fw": "FW1 (no self-flood)",
+ "pre_probe": 5,
+ "burst10_echoed": 10,
+ "probe_after_10": 5,
+ "burst30_echoed": 11,
+ "probe_after_30": 0,
+ "probe_after_reconnect": 0,
+ "tele": {
+  "t": 1797015774.7815368,
+  "ms": 54584,
+  "status": 3,
+  "echo": 0,
+  "uart": 41,
+  "flood": 0
+ }
+}

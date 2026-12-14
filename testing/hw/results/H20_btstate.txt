@@ -1,0 +1,19 @@
+# H20 before FW1->FW2 2026-12-11T19:22:01+01:00
+# BlueZ GATT services (object, UUID, Primary)
+service000a 00001801-0000-1000-8000-00805f9b34fb Primary=true
+service000e 0000fe59-0000-1000-8000-00805f9b34fb Primary=true
+service0012 e97dd91d-251d-470a-a062-fa1922dfa9a8 Primary=true
+service0016 0000180a-0000-1000-8000-00805f9b34fb Primary=true
+service001d f8530001-a97f-49f5-a554-3e373fbea2d5 Primary=false
+service0025 6e400001-b5a3-f393-e0a9-e50e24dcca9e Primary=true
+
+
+# H20 after FW1->FW2 layout change, FW2 booted + H1/H2/H3 connections 2026-12-11T19:26:14+01:00
+
+# BlueZ GATT services (object, UUID, Primary)
+service000a 00001801-0000-1000-8000-00805f9b34fb Primary=true
+service000e 0000fe59-0000-1000-8000-00805f9b34fb Primary=true
+service0012 e97dd91d-251d-470a-a062-fa1922dfa9a8 Primary=true
+service0016 0000180a-0000-1000-8000-00805f9b34fb Primary=true
+service001d f8530001-a97f-49f5-a554-3e373fbea2d5 Primary=false
+

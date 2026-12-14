@@ -1,0 +1,41 @@
+{
+ "case": "H19",
+ "fw": "FW4",
+ "doc": "status value + GATT services (Jacdac present? which BLE services registered)",
+ "started": "2026-12-11T19:45:13",
+ "params": {},
+ "duration_param": null,
+ "error": null,
+ "seconds": 4.3,
+ "checks": {
+  "no_panic_no_reboot": true,
+  "connected_and_discovered": true
+ },
+ "notes": [],
+ "data": {
+  "services": [
+   "partial-flashing",
+   "dfu",
+   "uart(NUS)",
+   "gatt",
+   "devinfo"
+  ],
+  "status_disconnected": -1,
+  "has_jacdac": false,
+  "uart_echo": true,
+  "serial": {
+   "telemetry_samples": 4,
+   "reboots": [],
+   "panics": [],
+   "last": {
+    "t": 1797014717.1704433,
+    "ms": 18284,
+    "status": -1,
+    "echo": 744,
+    "uart": 1,
+    "flood": 744
+   }
+  }
+ },
+ "pass": true
+}

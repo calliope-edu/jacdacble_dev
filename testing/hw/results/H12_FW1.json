@@ -1,0 +1,54 @@
+{
+ "case": "H12",
+ "fw": "FW1",
+ "doc": "BLE UART lines echoed while Jacdac echo traffic runs",
+ "started": "2026-12-11T18:45:01",
+ "params": {},
+ "duration_param": 90.0,
+ "error": null,
+ "seconds": 96.1,
+ "checks": {
+  "uart_all_echoed": true,
+  "jacdac_echo_ok": false
+ },
+ "notes": [],
+ "data": {
+  "jd_failures": [
+   {
+    "t": 47.47,
+    "len": 232,
+    "late_reply_seen": false,
+    "payload": 232
+   }
+  ],
+  "diag_delta": {
+   "bus_state": 0,
+   "bus_lo_error": 0,
+   "bus_uart_error": 0,
+   "bus_timeout_error": 0,
+   "packets_sent": 0,
+   "packets_received": 174,
+   "packets_dropped": 0,
+   "tx_frames": 2464,
+   "tx_dropped": 0,
+   "rx_frames": 2112,
+   "rx_errors": 0
+  },
+  "host_frames_received": 2469,
+  "echoserver_handled_delta": 2112,
+  "serial": {
+   "telemetry_samples": 0,
+   "reboots": [],
+   "panics": [],
+   "last": null
+  },
+  "jd_sent": 2112,
+  "jd_ok": 2111,
+  "uart_sent": 386,
+  "uart_ok": 386,
+  "uart_rtt_median_ms": 21.57391499986261,
+  "uart_rtt_p95_ms": 38.721802999134525,
+  "uart_other_lines": []
+ },
+ "pass": false
+}

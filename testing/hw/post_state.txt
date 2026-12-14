@@ -1,0 +1,32 @@
+# post_state 2026-12-11T20:05:07+01:00
+backup_app.hex restored with: pyocd flash -t nrf52833 -f 1000000 -e sector backup_app.hex (first attempt via flash_app with serial port open: probe timeout during erase; retry without serial OK)
+readback 0x1c000-0x61000 == backup_app.bin: identical (cmp)
+BLE smoke after restore: connect 1st try, subscribed 3 s: 46 frames, 0 CRC/reassembly errors, DIAG 44 B
+announces after restore: {'0x50fabe84226795ff': ['0x31f', '0x10fa29c9', '0x1473a263'], '0xc7fbd247529ed4bc': ['0xf0f', '0x103c4ee5', '0x12dc1fca', '0x1e4b7e66']}
+baseline (pre) announce: 0xc7fbd247529ed4bc services 0xf0f,0x103c4ee5,0x12dc1fca,0x1e4b7e66
+# bluetoothctl info
+Device E4:06:65:50:93:8D (random)
+	Name: Calliope mini
+	Alias: Calliope mini
+	Paired: yes
+	Bonded: yes
+	Trusted: no
+	Blocked: no
+	Connected: no
+	LegacyPairing: no
+	UUID: Generic Access Profile    (00001800-0000-1000-8000-00805f9b34fb)
+	UUID: Generic Attribute Profile (00001801-0000-1000-8000-00805f9b34fb)
+	UUID: Device Information        (0000180a-0000-1000-8000-00805f9b34fb)
+	UUID: Nordic Semiconductor AS.. (0000fe59-0000-1000-8000-00805f9b34fb)
+	UUID: Nordic UART Service       (6e400001-b5a3-f393-e0a9-e50e24dcca9e)
+	UUID: Vendor specific           (e97dd91d-251d-470a-a062-fa1922dfa9a8)
+	UUID: Vendor specific           (f8530001-a97f-49f5-a554-3e373fbea2d5)
+
+# BlueZ GATT services (object, UUID, Primary)
+service000a 00001801-0000-1000-8000-00805f9b34fb Primary=true
+service000e 0000fe59-0000-1000-8000-00805f9b34fb Primary=true
+service0012 e97dd91d-251d-470a-a062-fa1922dfa9a8 Primary=true
+service0016 0000180a-0000-1000-8000-00805f9b34fb Primary=true
+service001d f8530001-a97f-49f5-a554-3e373fbea2d5 Primary=false
+service0025 6e400001-b5a3-f393-e0a9-e50e24dcca9e Primary=true
+

@@ -1,0 +1,26 @@
+{
+ "case": "H0",
+ "fw": "FW4",
+ "hex": "/home/fynn/proj/calliope/JackDac_fixBLE/testing/fw/t-ble-notransport.app.hex",
+ "started": "2026-12-11T19:41:26",
+ "flash": {
+  "rc": 1,
+  "stdout": "[---|---|---|---|---|---|---|---|---|----]\n[===========",
+  "stderr": "0000463 I Loading /home/fynn/proj/calliope/JackDac_fixBLE/testing/fw/t-ble-notransport.app.hex [load_cmd]\n0000570 I Erasing... [loader]\n0015197 E Error during board uninit: [session]\n0015197 E Probe error during disconnect: [session]\n0015197 C Timeout reading from probe 990636020005282019950bf54f515599000000006e052820 [__main__]\n"
+ },
+ "flash_attempt1": {
+  "rc": 1,
+  "stdout": "[---|---|---|---|---|---|---|---|---|----]\n[========================================]\n[---|---|---|---|---|---|---|---|---|----]\n[=================================",
+  "stderr": "0000452 I Loading /home/fynn/proj/calliope/JackDac_fixBLE/testing/fw/t-ble-notransport.app.hex [load_cmd]\n0000556 I Erasing... [loader]\n0007263 I Programming... [loader]\n0025986 E Error during board uninit: [session]\n0025986 E Probe error during disconnect: [session]\n0025987 C Timeout reading from probe 990636020005282019950bf54f515599000000006e052820 [__main__]\n"
+ },
+ "flash_s": 43.3,
+ "boot_lines": [],
+ "variant": null,
+ "statuses": [],
+ "telemetry_samples": 0,
+ "last": null,
+ "panics": [],
+ "reboots": [],
+ "other_lines": [],
+ "pass": false
+}

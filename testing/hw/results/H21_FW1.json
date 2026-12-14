@@ -1,0 +1,84 @@
+{
+ "case": "H21",
+ "fw": "FW1",
+ "doc": "physical Jacdac modules: announces via BLE, register reads BLE->wire->BLE, ctrl identify",
+ "started": "2026-12-11T18:47:37",
+ "params": {},
+ "duration_param": null,
+ "error": null,
+ "seconds": 7.9,
+ "checks": {
+  "other_devices_present": true,
+  "reading_reg_answered": true
+ },
+ "notes": [],
+ "data": {
+  "devices": {
+   "0x50fabe84226795ff": [
+    "0x31f",
+    "0x10fa29c9",
+    "0x1473a263"
+   ],
+   "0xc7fbd247529ed4bc": [
+    "0x70f",
+    "0x12dc1fca",
+    "0x16c7466a"
+   ]
+  },
+  "dut": "0xc7fbd247529ed4bc",
+  "reg_reads": {
+   "0x50fabe84226795ff": [
+    {
+     "service_index": 1,
+     "class": "0x10fa29c9",
+     "reg": "0x101",
+     "ok": 10,
+     "reps": 10,
+     "rtt_median_ms": 29.974599499837495,
+     "payload": "00000000"
+    },
+    {
+     "service_index": 1,
+     "class": "0x10fa29c9",
+     "reg": "0x180",
+     "ok": 10,
+     "reps": 10,
+     "rtt_median_ms": 29.936351499600278,
+     "payload": "1400"
+    },
+    {
+     "service_index": 2,
+     "class": "0x1473a263",
+     "reg": "0x101",
+     "ok": 10,
+     "reps": 10,
+     "rtt_median_ms": 29.840068500561756,
+     "payload": "0000"
+    },
+    {
+     "service_index": 2,
+     "class": "0x1473a263",
+     "reg": "0x180",
+     "ok": 10,
+     "reps": 10,
+     "rtt_median_ms": 29.902028500146116,
+     "payload": "00"
+    }
+   ]
+  },
+  "diag_delta": {
+   "bus_state": 0,
+   "bus_lo_error": 0,
+   "bus_uart_error": 0,
+   "bus_timeout_error": 0,
+   "packets_sent": 0,
+   "packets_received": 42,
+   "packets_dropped": 0,
+   "tx_frames": 45,
+   "tx_dropped": 0,
+   "rx_frames": 41,
+   "rx_errors": 0
+  }
+ },
+ "pass": true
+}

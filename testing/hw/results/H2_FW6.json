@@ -1,0 +1,119 @@
+{
+ "case": "H2",
+ "fw": "FW6",
+ "doc": "subscribe -> status 4, announces valid; unsubscribe -> 3, traffic stops",
+ "started": "2026-12-11T19:26:44",
+ "params": {},
+ "duration_param": null,
+ "error": null,
+ "seconds": 16.4,
+ "checks": {
+  "announces_arrive": true,
+  "crc_all_valid": true,
+  "device_id_stable": true,
+  "status_4_when_subscribed": true,
+  "no_notifications_after_cccd_off": true,
+  "tx_frames_stops": true,
+  "status_3_after_unsubscribe": true
+ },
+ "notes": [],
+ "data": {
+  "counters": {
+   "chunks": 3973,
+   "frames": 298,
+   "crc_bad": 0,
+   "reasm_errors": 0
+  },
+  "announces": 17,
+  "dut_announces": 11,
+  "device_ids": [
+   "0x50fabe84226795ff",
+   "0xc7fbd247529ed4bc"
+  ],
+  "dut_device_ids": [
+   "0xc7fbd247529ed4bc"
+  ],
+  "other_devices": {
+   "0x50fabe84226795ff": [
+    "0x31f",
+    "0x10fa29c9",
+    "0x1473a263"
+   ]
+  },
+  "service_classes": [
+   "0x70f",
+   "0x12dc1fca",
+   "0x16c7466a"
+  ],
+  "status_before_subscribe": 3,
+  "status_subscribed": 4,
+  "diag": {
+   "initial": {
+    "bus_state": 0,
+    "bus_lo_error": 0,
+    "bus_uart_error": 0,
+    "bus_timeout_error": 0,
+    "packets_sent": 0,
+    "packets_received": 23,
+    "packets_dropped": 0,
+    "tx_frames": 0,
+    "tx_dropped": 0,
+    "rx_frames": 0,
+    "rx_errors": 0,
+    "_len": 44
+   },
+   "subscribed": {
+    "bus_state": 0,
+    "bus_lo_error": 0,
+    "bus_uart_error": 0,
+    "bus_timeout_error": 0,
+    "packets_sent": 0,
+    "packets_received": 36,
+    "packets_dropped": 0,
+    "tx_frames": 345,
+    "tx_dropped": 242,
+    "rx_frames": 0,
+    "rx_errors": 0,
+    "_len": 44
+   },
+   "after_unsub": {
+    "bus_state": 0,
+    "bus_lo_error": 0,
+    "bus_uart_error": 0,
+    "bus_timeout_error": 0,
+    "packets_sent": 0,
+    "packets_received": 38,
+    "packets_dropped": 0,
+    "tx_frames": 346,
+    "tx_dropped": 243,
+    "rx_frames": 0,
+    "rx_errors": 0,
+    "_len": 44
+   },
+   "after_unsub_3s": {
+    "bus_state": 0,
+    "bus_lo_error": 0,
+    "bus_uart_error": 2,
+    "bus_timeout_error": 0,
+    "packets_sent": 0,
+    "packets_received": 43,
+    "packets_dropped": 0,
+    "tx_frames": 346,
+    "tx_dropped": 243,
+    "rx_frames": 0,
+    "rx_errors": 0,
+    "_len": 44
+   }
+  },
+  "check_info": {
+   "no_notifications_after_cccd_off": {
+    "extra": 0
+   },
+   "tx_frames_stops": {
+    "delta": 0
+   }
+  },
+  "status_unsubscribed": 3
+ },
+ "pass": true
+}

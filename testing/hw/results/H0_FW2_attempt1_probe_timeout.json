@@ -1,0 +1,21 @@
+{
+ "case": "H0",
+ "fw": "FW2",
+ "hex": "/home/fynn/proj/calliope/JackDac_fixBLE/testing/fw/t-echo-ble-nouart.app.hex",
+ "started": "2026-12-11T19:22:01",
+ "flash": {
+  "rc": 1,
+  "stdout": "[---|---|---|---|---|---|---|---|---|----]\n[===========",
+  "stderr": "0000456 I Loading /home/fynn/proj/calliope/JackDac_fixBLE/testing/fw/t-echo-ble-nouart.app.hex [load_cmd]\n0000567 I Erasing... [loader]\n0015479 E Error during board uninit: [session]\n0015479 E Probe error during disconnect: [session]\n0015479 C Timeout reading from probe 990636020005282019950bf54f515599000000006e052820 [__main__]\n"
+ },
+ "flash_s": 15.6,
+ "boot_lines": [],
+ "variant": null,
+ "statuses": [],
+ "telemetry_samples": 0,
+ "last": null,
+ "panics": [],
+ "reboots": [],
+ "other_lines": [],
+ "pass": false
+}

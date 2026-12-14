@@ -1,0 +1,59 @@
+{
+ "case": "H9",
+ "fw": "FW1",
+ "doc": "disconnect in the middle of an RX frame, reconnect, echo works",
+ "started": "2026-12-11T18:39:44",
+ "params": {},
+ "duration_param": null,
+ "error": null,
+ "seconds": 29.0,
+ "checks": {
+  "reconnect_0_echo_ok": true,
+  "reconnect_0_no_spurious_error": true,
+  "reconnect_1_echo_ok": true,
+  "reconnect_1_no_spurious_error": true,
+  "reconnect_2_echo_ok": true,
+  "reconnect_2_no_spurious_error": true,
+  "reconnect_3_echo_ok": true,
+  "reconnect_3_no_spurious_error": true,
+  "reconnect_4_echo_ok": true,
+  "reconnect_4_no_spurious_error": true
+ },
+ "notes": [],
+ "data": {
+  "runs": [
+   {
+    "i": 0,
+    "rx_errors_after_reconnect_before_echo": 0,
+    "echo_ok": true,
+    "rx_errors_from_echo": 0
+   },
+   {
+    "i": 1,
+    "rx_errors_after_reconnect_before_echo": 0,
+    "echo_ok": true,
+    "rx_errors_from_echo": 0
+   },
+   {
+    "i": 2,
+    "rx_errors_after_reconnect_before_echo": 0,
+    "echo_ok": true,
+    "rx_errors_from_echo": 0
+   },
+   {
+    "i": 3,
+    "rx_errors_after_reconnect_before_echo": 0,
+    "echo_ok": true,
+    "rx_errors_from_echo": 0
+   },
+   {
+    "i": 4,
+    "rx_errors_after_reconnect_before_echo": 0,
+    "echo_ok": true,
+    "rx_errors_from_echo": 0
+   }
+  ],
+  "status_after": 4
+ },
+ "pass": true
+}

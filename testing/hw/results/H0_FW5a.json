@@ -1,0 +1,36 @@
+{
+ "case": "H0",
+ "fw": "FW5a",
+ "hex": "/home/fynn/proj/calliope/JackDac_fixBLE/testing/fw/t-ble-allsvc-jdfirst.app.hex",
+ "started": "2026-12-11T19:58:33",
+ "flash": {
+  "rc": 0,
+  "stdout": "[---|---|---|---|---|---|---|---|---|----]\n[========================================]\n[---|---|---|---|---|---|---|---|---|----]\n[========================================]\n",
+  "stderr": "0000454 I Loading /home/fynn/proj/calliope/JackDac_fixBLE/testing/fw/t-ble-allsvc-jdfirst.app.hex [load_cmd]\n0000560 I Erasing... [loader]\n0006945 I Programming... [loader]\n0018421 I Erased 270336 bytes (66 sectors), programmed 270336 bytes (66 pages), identical 0 bytes (0 pages) at 14.78 kB/s [loader]\n"
+ },
+ "flash_s": 18.6,
+ "boot_lines": [
+  "BOOT,t-ble-allsvc-jdfirst"
+ ],
+ "variant": "t-ble-allsvc-jdfirst",
+ "statuses": [
+  3
+ ],
+ "telemetry_samples": 9,
+ "last": {
+  "t": 1797015541.514775,
+  "ms": 9396,
+  "status": 3,
+  "echo": 0,
+  "uart": 0,
+  "flood": 0
+ },
+ "panics": [],
+ "reboots": [
+  "BOOT line"
+ ],
+ "other_lines": [
+  "BOOT,t-ble-allsvc-jdfirst     "
+ ],
+ "pass": true
+}

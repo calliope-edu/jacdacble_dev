@@ -1,0 +1,42 @@
+{
+ "case": "H4",
+ "fw": "FW1",
+ "doc": "write-with-response vs write-without-response both accepted",
+ "started": "2026-12-11T18:27:32",
+ "params": {},
+ "duration_param": null,
+ "error": null,
+ "seconds": 16.9,
+ "checks": {
+  "echo_wr": true,
+  "echo_wwr": true
+ },
+ "notes": [],
+ "data": {
+  "with_response": {
+   "ok": 70,
+   "total": 70,
+   "median_rtt_ms": 61.13764099973196
+  },
+  "without_response": {
+   "ok": 70,
+   "total": 70,
+   "median_rtt_ms": 29.976360499858856
+  },
+  "diag": {
+   "bus_state": 0,
+   "bus_lo_error": 1,
+   "bus_uart_error": 1,
+   "bus_timeout_error": 0,
+   "packets_sent": 0,
+   "packets_received": 272,
+   "packets_dropped": 0,
+   "tx_frames": 564,
+   "tx_dropped": 0,
+   "rx_frames": 380,
+   "rx_errors": 0,
+   "_len": 44
+  }
+ },
+ "pass": true
+}

@@ -1,0 +1,45 @@
+{
+ "case": "H3",
+ "fw": "FW2",
+ "doc": "echo integrity for every payload size 0..232 (max CBytes payload), random data",
+ "started": "2026-12-11T19:26:02",
+ "params": {},
+ "duration_param": null,
+ "error": null,
+ "seconds": 12.9,
+ "checks": {
+  "announce_and_proto_test": true,
+  "all_echoes_exact": true,
+  "no_crc_or_reassembly_errors": true,
+  "rx_errors_zero": true
+ },
+ "notes": [],
+ "data": {
+  "failures": [],
+  "diag_delta": {
+   "bus_state": 0,
+   "bus_lo_error": 0,
+   "bus_uart_error": 0,
+   "bus_timeout_error": 0,
+   "packets_sent": 0,
+   "packets_received": 18,
+   "packets_dropped": 0,
+   "tx_frames": 276,
+   "tx_dropped": 0,
+   "rx_frames": 240,
+   "rx_errors": 0
+  },
+  "counters": {
+   "chunks": 1939,
+   "frames": 278,
+   "crc_bad": 0,
+   "reasm_errors": 0
+  },
+  "rtt_median_ms": 30.16134400058945,
+  "sizes_tested": [
+   0,
+   232
+  ]
+ },
+ "pass": true
+}

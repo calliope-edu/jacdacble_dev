@@ -1,0 +1,550 @@
+{
+ "case": "H15",
+ "fw": "FW6",
+ "doc": "flood observation (FW6): subscribed client, count frames, tx_dropped, heap (default 600 s)",
+ "started": "2026-12-11T19:27:25",
+ "params": {},
+ "duration_param": null,
+ "error": null,
+ "seconds": 603.4,
+ "checks": {
+  "no_diag_regression": true,
+  "no_tx_stall_F2": true,
+  "no_crc_errors": true,
+  "no_panic_no_reboot": true
+ },
+ "notes": [],
+ "data": {
+  "stats": {
+   "echo_sent": 0,
+   "echo_ok": 0,
+   "uart_sent": 0,
+   "uart_ok": 0,
+   "diag_viol": 0,
+   "reconnects": 0
+  },
+  "diag_start": {
+   "bus_state": 0,
+   "bus_lo_error": 0,
+   "bus_uart_error": 2,
+   "bus_timeout_error": 0,
+   "packets_sent": 0,
+   "packets_received": 98,
+   "packets_dropped": 0,
+   "tx_frames": 1085,
+   "tx_dropped": 750,
+   "rx_frames": 15,
+   "rx_errors": 0,
+   "_len": 44
+  },
+  "diag_end": {
+   "bus_state": 0,
+   "bus_lo_error": 8,
+   "bus_uart_error": 8,
+   "bus_timeout_error": 0,
+   "packets_sent": 0,
+   "packets_received": 1239,
+   "packets_dropped": 0,
+   "tx_frames": 30778,
+   "tx_dropped": 22066,
+   "rx_frames": 15,
+   "rx_errors": 0,
+   "_len": 44
+  },
+  "diag_delta": {
+   "bus_state": 0,
+   "bus_lo_error": 8,
+   "bus_uart_error": 6,
+   "bus_timeout_error": 0,
+   "packets_sent": 0,
+   "packets_received": 1141,
+   "packets_dropped": 0,
+   "tx_frames": 29693,
+   "tx_dropped": 21316,
+   "rx_frames": 0,
+   "rx_errors": 0
+  },
+  "host_counters": {
+   "chunks": 398888,
+   "frames": 29694,
+   "crc_bad": 0,
+   "reasm_errors": 0
+  },
+  "timeline": [
+   {
+    "t": 30,
+    "host": {
+     "chunks": 20393,
+     "frames": 1515,
+     "crc_bad": 0,
+     "reasm_errors": 0
+    },
+    "tele": {
+     "t": 1797013676.012511,
+     "ms": 81900,
+     "status": 4,
+     "echo": 3339,
+     "uart": 0,
+     "flood": 3324
+    },
+    "diag": {
+     "tx_frames": 2124,
+     "tx_dropped": 1455,
+     "rx_frames": 15,
+     "rx_errors": 0
+    }
+   },
+   {
+    "t": 60,
+    "host": {
+     "chunks": 40311,
+     "frames": 3005,
+     "crc_bad": 0,
+     "reasm_errors": 0
+    },
+    "tele": {
+     "t": 1797013706.251064,
+     "ms": 112140,
+     "status": 4,
+     "echo": 4567,
+     "uart": 0,
+     "flood": 4552
+    },
+    "diag": {
+     "tx_frames": 3617,
+     "tx_dropped": 2533,
+     "rx_frames": 15,
+     "rx_errors": 0
+    }
+   },
+   {
+    "t": 90,
+    "host": {
+     "chunks": 60577,
+     "frames": 4516,
+     "crc_bad": 0,
+     "reasm_errors": 0
+    },
+    "tele": {
+     "t": 1797013736.4742262,
+     "ms": 142364,
+     "status": 4,
+     "echo": 5803,
+     "uart": 0,
+     "flood": 5788
+    },
+    "diag": {
+     "tx_frames": 5117,
+     "tx_dropped": 3599,
+     "rx_frames": 15,
+     "rx_errors": 0
+    }
+   },
+   {
+    "t": 120,
+    "host": {
+     "chunks": 80863,
+     "frames": 6024,
+     "crc_bad": 0,
+     "reasm_errors": 0
+    },
+    "tele": {
+     "t": 1797013766.7056162,
+     "ms": 172596,
+     "status": 4,
+     "echo": 7031,
+     "uart": 0,
+     "flood": 7016
+    },
+    "diag": {
+     "tx_frames": 6633,
+     "tx_dropped": 4646,
+     "rx_frames": 15,
+     "rx_errors": 0
+    }
+   },
+   {
+    "t": 150,
+    "host": {
+     "chunks": 100722,
+     "frames": 7506,
+     "crc_bad": 0,
+     "reasm_errors": 0
+    },
+    "tele": {
+     "t": 1797013795.9600582,
+     "ms": 201852,
+     "status": 4,
+     "echo": 8219,
+     "uart": 0,
+     "flood": 8204
+    },
+    "diag": {
+     "tx_frames": 8141,
+     "tx_dropped": 5695,
+     "rx_frames": 15,
+     "rx_errors": 0
+    }
+   },
+   {
+    "t": 180,
+    "host": {
+     "chunks": 120891,
+     "frames": 9006,
+     "crc_bad": 0,
+     "reasm_errors": 0
+    },
+    "tele": {
+     "t": 1797013826.2035384,
+     "ms": 232096,
+     "status": 4,
+     "echo": 9447,
+     "uart": 0,
+     "flood": 9432
+    },
+    "diag": {
+     "tx_frames": 9645,
+     "tx_dropped": 6757,
+     "rx_frames": 15,
+     "rx_errors": 0
+    }
+   },
+   {
+    "t": 210,
+    "host": {
+     "chunks": 141107,
+     "frames": 10511,
+     "crc_bad": 0,
+     "reasm_errors": 0
+    },
+    "tele": {
+     "t": 1797013856.4420886,
+     "ms": 262336,
+     "status": 4,
+     "echo": 10675,
+     "uart": 0,
+     "flood": 10660
+    },
+    "diag": {
+     "tx_frames": 11139,
+     "tx_dropped": 7836,
+     "rx_frames": 15,
+     "rx_errors": 0
+    }
+   },
+   {
+    "t": 240,
+    "host": {
+     "chunks": 161206,
+     "frames": 12010,
+     "crc_bad": 0,
+     "reasm_errors": 0
+    },
+    "tele": {
+     "t": 1797013886.6806104,
+     "ms": 292576,
+     "status": 4,
+     "echo": 11908,
+     "uart": 0,
+     "flood": 11893
+    },
+    "diag": {
+     "tx_frames": 12643,
+     "tx_dropped": 8871,
+     "rx_frames": 15,
+     "rx_errors": 0
+    }
+   },
+   {
+    "t": 270,
+    "host": {
+     "chunks": 180809,
+     "frames": 13469,
+     "crc_bad": 0,
+     "reasm_errors": 0
+    },
+    "tele": {
+     "t": 1797013915.9122465,
+     "ms": 321808,
+     "status": 4,
+     "echo": 13097,
+     "uart": 0,
+     "flood": 13082
+    },
+    "diag": {
+     "tx_frames": 14126,
+     "tx_dropped": 9947,
+     "rx_frames": 15,
+     "rx_errors": 0
+    }
+   },
+   {
+    "t": 300,
+    "host": {
+     "chunks": 200669,
+     "frames": 14948,
+     "crc_bad": 0,
+     "reasm_errors": 0
+    },
+    "tele": {
+     "t": 1797013946.154845,
+     "ms": 352052,
+     "status": 4,
+     "echo": 14325,
+     "uart": 0,
+     "flood": 14310
+    },
+    "diag": {
+     "tx_frames": 15615,
+     "tx_dropped": 11015,
+     "rx_frames": 15,
+     "rx_errors": 0
+    }
+   },
+   {
+    "t": 330,
+    "host": {
+     "chunks": 220692,
+     "frames": 16435,
+     "crc_bad": 0,
+     "reasm_errors": 0
+    },
+    "tele": {
+     "t": 1797013976.40554,
+     "ms": 382296,
+     "status": 4,
+     "echo": 15551,
+     "uart": 0,
+     "flood": 15536
+    },
+    "diag": {
+     "tx_frames": 17096,
+     "tx_dropped": 12093,
+     "rx_frames": 15,
+     "rx_errors": 0
+    }
+   },
+   {
+    "t": 360,
+    "host": {
+     "chunks": 239988,
+     "frames": 17868,
+     "crc_bad": 0,
+     "reasm_errors": 0
+    },
+    "tele": {
+     "t": 1797014006.6451683,
+     "ms": 412544,
+     "status": 4,
+     "echo": 16779,
+     "uart": 0,
+     "flood": 16764
+    },
+    "diag": {
+     "tx_frames": 18567,
+     "tx_dropped": 13192,
+     "rx_frames": 15,
+     "rx_errors": 0
+    }
+   },
+   {
+    "t": 390,
+    "host": {
+     "chunks": 260106,
+     "frames": 19360,
+     "crc_bad": 0,
+     "reasm_errors": 0
+    },
+    "tele": {
+     "t": 1797014035.8888214,
+     "ms": 441788,
+     "status": 4,
+     "echo": 17968,
+     "uart": 0,
+     "flood": 17953
+    },
+    "diag": {
+     "tx_frames": 20054,
+     "tx_dropped": 14282,
+     "rx_frames": 15,
+     "rx_errors": 0
+    }
+   },
+   {
+    "t": 420,
+    "host": {
+     "chunks": 279830,
+     "frames": 20834,
+     "crc_bad": 0,
+     "reasm_errors": 0
+    },
+    "tele": {
+     "t": 1797014066.1305254,
+     "ms": 472028,
+     "status": 4,
+     "echo": 19200,
+     "uart": 0,
+     "flood": 19185
+    },
+    "diag": {
+     "tx_frames": 21522,
+     "tx_dropped": 15384,
+     "rx_frames": 15,
+     "rx_errors": 0
+    }
+   },
+   {
+    "t": 450,
+    "host": {
+     "chunks": 299859,
+     "frames": 22319,
+     "crc_bad": 0,
+     "reasm_errors": 0
+    },
+    "tele": {
+     "t": 1797014096.3512568,
+     "ms": 502252,
+     "status": 4,
+     "echo": 20430,
+     "uart": 0,
+     "flood": 20415
+    },
+    "diag": {
+     "tx_frames": 22997,
+     "tx_dropped": 16465,
+     "rx_frames": 15,
+     "rx_errors": 0
+    }
+   },
+   {
+    "t": 480,
+    "host": {
+     "chunks": 319400,
+     "frames": 23770,
+     "crc_bad": 0,
+     "reasm_errors": 0
+    },
+    "tele": {
+     "t": 1797014126.603059,
+     "ms": 532500,
+     "status": 4,
+     "echo": 21659,
+     "uart": 0,
+     "flood": 21644
+    },
+    "diag": {
+     "tx_frames": 24492,
+     "tx_dropped": 17503,
+     "rx_frames": 15,
+     "rx_errors": 0
+    }
+   },
+   {
+    "t": 510,
+    "host": {
+     "chunks": 339329,
+     "frames": 25256,
+     "crc_bad": 0,
+     "reasm_errors": 0
+    },
+    "tele": {
+     "t": 1797014156.8697977,
+     "ms": 562772,
+     "status": 4,
+     "echo": 22888,
+     "uart": 0,
+     "flood": 22873
+    },
+    "diag": {
+     "tx_frames": 25974,
+     "tx_dropped": 18584,
+     "rx_frames": 15,
+     "rx_errors": 0
+    }
+   },
+   {
+    "t": 540,
+    "host": {
+     "chunks": 359268,
+     "frames": 26731,
+     "crc_bad": 0,
+     "reasm_errors": 0
+    },
+    "tele": {
+     "t": 1797014186.0935822,
+     "ms": 591996,
+     "status": 4,
+     "echo": 24075,
+     "uart": 0,
+     "flood": 24060
+    },
+    "diag": {
+     "tx_frames": 27445,
+     "tx_dropped": 19686,
+     "rx_frames": 15,
+     "rx_errors": 0
+    }
+   },
+   {
+    "t": 570,
+    "host": {
+     "chunks": 379116,
+     "frames": 28218,
+     "crc_bad": 0,
+     "reasm_errors": 0
+    },
+    "tele": {
+     "t": 1797014216.3284066,
+     "ms": 622232,
+     "status": 4,
+     "echo": 25306,
+     "uart": 0,
+     "flood": 25291
+    },
+    "diag": {
+     "tx_frames": 28925,
+     "tx_dropped": 20780,
+     "rx_frames": 15,
+     "rx_errors": 0
+    }
+   },
+   {
+    "t": 600,
+    "host": {
+     "chunks": 398879,
+     "frames": 29693,
+     "crc_bad": 0,
+     "reasm_errors": 0
+    },
+    "tele": {
+     "t": 1797014246.5723476,
+     "ms": 652476,
+     "status": 4,
+     "echo": 26541,
+     "uart": 0,
+     "flood": 26526
+    },
+    "diag": {
+     "tx_frames": 30423,
+     "tx_dropped": 21821,
+     "rx_frames": 15,
+     "rx_errors": 0
+    }
+   }
+  ],
+  "serial": {
+   "telemetry_samples": 596,
+   "reboots": [],
+   "panics": [],
+   "last": {
+    "t": 1797014246.5723476,
+    "ms": 652476,
+    "status": 4,
+    "echo": 26541,
+    "uart": 0,
+    "flood": 26526
+   }
+  }
+ },
+ "pass": true
+}

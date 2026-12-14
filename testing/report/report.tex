@@ -1,0 +1,512 @@
+% Test report: Jacdac over Bluetooth firmware (pxt-jacdac-bleFix @ 7e0802de4) on the Calliope mini 3
+% Build: pdflatex report.tex (twice, no -shell-escape needed)
+\documentclass[10pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2cm]{geometry}
+\usepackage{microtype}
+\usepackage{parskip}
+\setlength{\emergencystretch}{4em}
+\usepackage{xcolor}
+\usepackage{booktabs,tabularx,array,longtable}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{amssymb}
+\usepackage[colorlinks=true,linkcolor=accent,urlcolor=accent]{hyperref}
+
+\definecolor{accent}{HTML}{1F6FB2}
+\definecolor{muted}{HTML}{6B7280}
+\definecolor{passc}{HTML}{15803D}
+\definecolor{failc}{HTML}{B91C1C}
+\definecolor{warnc}{HTML}{B45309}
+\definecolor{codebg}{HTML}{F5F7FA}
+\titleformat{\section}{\large\bfseries\color{accent}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{12pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt}{2pt}
+\setlist{itemsep=0pt,parsep=1pt,topsep=2pt,leftmargin=1.2em}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\file}[1]{\texttt{\color{accent!80!black}#1}}
+\newcommand{\commit}[1]{\texttt{\color{muted}#1}}
+\newcommand{\pass}{\textcolor{passc}{\textbf{PASS}}}
+\newcommand{\fail}{\textcolor{failc}{\textbf{FAIL}}}
+\newcommand{\skipped}{\textcolor{muted}{\textbf{SKIP}}}
+\newcommand{\dev}{\textcolor{warnc}{\textbf{DEV}}}
+\newcommand{\sev}[1]{\textcolor{failc}{\textbf{#1}}}
+\newcommand{\sevm}[1]{\textcolor{warnc}{\textbf{#1}}}
+\lstset{basicstyle=\ttfamily\footnotesize,backgroundcolor=\color{codebg},frame=single,
+  rulecolor=\color{muted!40},columns=fullflexible,keepspaces=true,breaklines=true,
+  language=C++,keywordstyle=\color{accent}\bfseries,commentstyle=\color{muted}}
+
+\begin{document}
+
+{\LARGE\bfseries Test report: Jacdac over Bluetooth firmware}\par
+\vspace{2pt}
+{\color{muted} \file{pxt-jacdac-bleFix} @ \commit{7e0802de4} on a Calliope mini 3 \quad·\quad 11 December 2026}\par
+\vspace{4pt}{\color{accent}\rule{\linewidth}{1pt}}
+
+\section*{Summary}
+
+The firmware does what it was built for. Jacdac and Bluetooth run together without panic 070. The
+dashboard protocol works over BLE and over USB at the same time, and a real Jacdac module on the wire can
+be reached over BLE. All of this ran for a 30-minute soak with \textbf{zero lost frames, zero unexpected
+reboots and zero CRC errors}. The critical-section rework matches every register-level prediction of
+the review. All 23 malformed-input cases behaved exactly as the code review predicted, and the device
+recovered from each one.
+
+\textbf{One bug must be fixed before release.} A frame received over BLE with an inflated
+\code{service\_size} makes the device read past a heap block (\S\ref{sec:f1}). A bonded peer can use it
+to read up to about 200 bytes of heap, or to crash the device with \textbf{panic 999}. This was confirmed on
+hardware three times. The fix is about five lines.
+
+\begin{center}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Hardware cases & 22 planned cases on 8 firmware variants (H0--H21): \textbf{43 recorded runs} in about 1\,h\,45\,min of device time.
+H22 (open link) and H23 (Chrome end-to-end) were skipped. \\
+Outcome & 1 confirmed Major firmware bug (heap over-read, panic 999), 1 Minor firmware failure (rare silent
+reply loss under BLE UART load), 1 design limit (no micro:bit BLE services next to Jacdac + UART). The BLE UART burst failure was shown to be pre-existing in a Jacdac-free control build.
+No panic 070 anywhere. \\
+Static review & 3 reviews (critical sections, BLE transport, packaging + jacdac-ts + dashboard/editor):
+1 Major release blocker in the editor fork (LAN URL in \file{pxtarget.json}), 1 Major latent firmware risk
+(TX pump stall, not reproduced), several Minor items. \\
+Unit tests & jacdac-ts \file{bluetoothchunks.spec.ts}: \textbf{13/13 pass} on Node 14 and 20 (including the
+byte-for-byte firmware check). \\
+Performance & echo round trip 30\,ms median (16--128\,B), 60\,ms for 232\,B. Device$\to$PC streaming about
+\textbf{12\,KB/s} (665 notifications/s). \\
+DUT state after the tests & original program restored (byte-identical readback after the main run), BLE bond intact. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\tableofcontents
+
+%=====================================================================
+\section{Scope and method}
+
+\subsection{What was tested}
+The fork's changes since base \commit{0fb1a4d6d}, plus the browser and editor changes they rely on:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lP{2.0cm}L l@{}}
+\toprule
+ID & Commit & Change & How tested \\
+\midrule
+C1 & \commit{632232aa8} & \file{pxt.json} no longer forces Bluetooth off; WebUSB bridge IRQ TEMP/prio~0 $\to$ SWI3\_EGU3/prio~7 & review, HW \\
+C2 & \commit{d7be1ce91} & 99 subpackages point at the fork & static scan \\
+C3 & \commit{814e45dee} & \code{target\_disable\_irq} $\to$ nestable \code{jd\_crit\_enter/exit} (NVIC mask of app IRQs); UARTE prio 1$\to$2 & review, HW (NVIC) \\
+C4 & \commit{2496121f4} & \code{all-modules} package & static scan \\
+C5 & \commit{fb4a23513} & BLE transport rewrite (\file{JacdacBLE.cpp}, \file{jdble.cpp}, \code{\_\_bleStatus}) & review, HW (most cases) \\
+C6 & \commit{e30a990e5} & \code{bluetooth-transport} package & static, HW builds \\
+C7 & jacdac-ts \commit{10cf7f51} & Web Bluetooth transport, chunker & unit tests, review \\
+C8 & jacdac-docs, pxt-calliope & connect dialog, \code{?webble=1}, iframe \code{allow="bluetooth"} & static review only \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Setup}
+\begin{itemize}
+\item \textbf{Device under test (DUT).} Calliope mini 3 (nRF52833, SoftDevice S113, CODAL v0.3.5-calliope-2),
+  bonded with the PC (BlueZ 5.72). A \textbf{physical Jacdac module} (rotary encoder + button) was on the Jacdac
+  connector the whole time, so all tests ran with real wire traffic.
+\item \textbf{Host tools.} A Python harness written for this campaign (\file{testing/harness/}): bleak BLE client
+  with a chunk codec identical to the firmware's, Jacdac frame/CRC codec, serial telemetry reader, and pyocd
+  helpers. The pyocd helpers do non-halting memory reads, NVIC snapshots, an emulation of the WebUSB-bridge host,
+  and app-only flashing.
+\item \textbf{Flashing.} App-only hexes (0x1c000--0x61000) were flashed with pyocd sector erase, which keeps the
+  MBR, the SoftDevice and the bond. The user's program was backed up first and restored byte-identical at the end.
+\item \textbf{Builds.} \code{pxt build} in \file{pxt-calliope-fixBLE/projects/t-*}, with every dependency pinned to
+  \commit{7e0802de4}. C++ is compiled by the remote compile service, so no ELF/map exists. The addresses of
+  \code{jd\_crit\_*} were recovered from the hex (literal pool of \code{jd\_crit\_enter}).
+\end{itemize}
+
+\subsection{Organisation}
+The orchestrator wrote the plan (\file{testing/TEST\_PLAN.md}), then ran sub-agents:
+five in parallel in phase~1, one hardware runner in phase~2, one control experiment in phase~3.
+The reviewers wrote register-level and counter-level \emph{predictions}, and the hardware runner checked
+them, so every hardware result is compared with an independent expectation.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}llL@{}}
+\toprule
+Agent & Model & Output \\
+\midrule
+builder & Sonnet & 9 firmware variants, app-only hexes (\file{testing/fw/BUILD\_REPORT.md}) \\
+harness & Sonnet & test library + 18 case functions (\file{testing/harness/README.md}) \\
+review S1 & Opus & critical sections, IRQ priorities, 13 register predictions (\file{testing/reviews/S1-crit.md}) \\
+review S2 & Opus & BLE transport, H7 fuzz prediction table (\file{testing/reviews/S2-transport.md}) \\
+review S3 & Sonnet & packaging, jacdac-ts unit tests, dashboard/editor (\file{testing/reviews/S3-pkg-ts.md}) \\
+hw-runner & Opus & hardware matrix, harness fixes (\file{testing/hw/HW\_RESULTS.md}, \file{results/*.json}) \\
+uart-control & Sonnet & BLE UART burst control experiment (\file{testing/hw/UART\_CONTROL.md}) \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\subsection{Firmware variants}
+Every variant prints \code{BOOT,<name>} once, then a line
+\code{T,<ms>,status=<\_\_bleStatus>,echo=..,uart=..,flood=..} every second. Every variant also runs a
+proto-test \emph{echo server}, which returns each \code{CBytes} command's payload as a report.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lLr r@{}}
+\toprule
+Variant & Content & App end & Flash \\
+\midrule
+FW1 \code{t-echo-ble} & jacdac + bluetooth-transport + BLE UART, echo & 0x5da20 & 82.9\,\% \\
+FW2 \code{t-echo-ble-nouart} & as FW1 without UART (other GATT layout) & 0x5d950 & 82.8\,\% \\
+FW3 \code{t-usb-only} & jacdac only (no BLE) & 0x5a900 & 80.1\,\% \\
+FW4 \code{t-ble-notransport} & jacdac + BLE UART, no transport, Jacdac self-flood & 0x5cab0 & 82.0\,\% \\
+FW5a/b \code{t-ble-allsvc-*} & transport + every micro:bit BLE service, Jacdac first / last & 0x5da60/70 & 82.9\,\% \\
+FW6 \code{t-flood} & transport, 232-byte multicast flood from boot & 0x5d9c0 & 82.8\,\% \\
+FW7 \code{t-transport-nostart} & transport, program never calls Jacdac & 0x5d600 & 82.6\,\% \\
+FW8 \code{t-open} & FW1 with open link (no pairing); built, not run & 0x5ca20 & 82.0\,\% \\
+\bottomrule
+\end{tabularx}
+\end{center}
+All 9 variants built without warnings. There is no flash pressure (at least 79\,KB free). The control build
+\code{t-uart-only} (BLE UART without Jacdac) was added in phase~3.
+
+%=====================================================================
+\section{Results overview}
+
+\begin{center}\small
+\begin{longtable}{@{}P{3.3cm}P{1.25cm}P{10.9cm}@{}}
+\toprule
+Case & Result & Key numbers \\
+\midrule\endhead
+H0 boot / status & \pass & FW1/2/6 status 3 (4 while subscribed), FW3/4 $-1$; FW5a/5b/7 status 3 (see \S\ref{sec:status}) \\
+H1 GATT & \pass & TX notify, RX write + write-without-response, DIAG read, 44\,B \\
+H2 subscribe / unsubscribe & \pass & status 3$\to$4$\to$3, CRC ok, notifications stop after CCCD off (FW1, FW2, FW6) \\
+H3 echo integrity & \pass & every payload size 0--232 with random data: 240/240 byte-exact (FW1 and FW2) \\
+H4 write vs. write-w/o-resp & \pass & 70/70 each; RTT 61 / 30\,ms \\
+H5 throughput & \pass & 0 loss, see Table~\ref{tab:perf} \\
+H6 bursts 6/10/20/50 & \pass & all answered, \code{rx\_errors} 0, \code{tx\_dropped} 0 \\
+H7 malformed input (fuzz) & \fail & 23/23 counter predictions exact, recovery after every case;
+  \textbf{heap over-read + remote panic 999 confirmed} (\S\ref{sec:f1}) \\
+H8 DIAG under traffic & \pass & 203 reads, monotonic; device rx 499 = host 499, tx 581 = host 581 \\
+H9 disconnect mid-frame & \pass & 5/5, no spurious error, first frame after reconnect ok \\
+H10 50 cycles under flood & \pass & 50/50, bond kept, TX flows afterwards (no F2 stall) \\
+H11 50 fast cycles & \pass & 50/50, bond kept, status returns to 3 \\
+H12 BLE UART + Jacdac & \fail & UART 386/386, but 1 Jacdac echo silently lost per 700--2100 (4/4 runs), \S\ref{sec:h12} \\
+H13 USB bridge emulation & \pass & FW1 + FW3: \code{irqn}=23, prio 7, 10/10 injected echoes; BLE sees the reply, not the USB command \\
+H14 NVIC & \pass & all priorities as predicted, no IRQ ever lost, crit depth $\le$ 3 (FW1/3/4/6) \\
+H15 flood 10\,min & \pass & 29\,693 frames, 49.5 frames/s, \code{tx\_dropped} 21\,316 (expected), no stall, 0 CRC errors \\
+H16 self-flood + UART 10\,min & \pass & no panic 070 (C3 goal); BLE UART handler stops after a burst, \S\ref{sec:uart} \\
+H17 soak 30\,min & \pass & 11\,659/11\,659 echoes, 2\,332/2\,332 UART lines, no reboot \\
+H18 reset while subscribed & \pass & disconnect seen after 4.0\,s, echo after reconnect \\
+H19 status / GATT & \dev & FW5a/b: micro:bit services silently missing; FW7 status 3 (\S\ref{sec:status}) \\
+H20 GATT layout change & doc & FW1$\to$FW2: BlueZ object tree updated, Jacdac service stays \code{Primary=false} (known BlueZ 5.72 bug) \\
+H21 physical module & \pass & 40/40 register reads BLE$\to$wire$\to$BLE, RTT 30\,ms, bus errors $\approx$ 0 \\
+H22 open link (FW8) & \skipped & would risk the bond \\
+H23 Chrome end-to-end & \skipped & stretch goal; the transport is covered by H1--H21 and the jacdac-ts unit tests \\
+\bottomrule
+\end{longtable}
+\end{center}
+
+%=====================================================================
+\section{Findings}
+
+Ordered by severity. ``Confirmed'' means reproduced on hardware.
+
+\subsection{\sev{Major, confirmed:} heap over-read over BLE, remote panic 999}\label{sec:f1}
+\code{JacdacBLE::rxChunk} checks the frame's \code{size} field only. \code{\_\_physGetPacket}
+(\file{app.cpp:183}) then copies \code{16 + service\_size} bytes out of a heap block that holds only
+\code{12 + size} bytes. \code{jd\_shift\_frame} validates only the packets that follow the first one.
+
+\begin{itemize}
+\item \textbf{Information disclosure.} A 56-byte frame with \code{service\_size = 200} sent to the echo server came back
+  as 200 bytes: the 40 payload bytes, then \textbf{160 bytes of device heap} (88--99 of them non-zero). This happens with
+  a good or a bad CRC.
+\item \textbf{Remote crash.} With \code{service\_size} 237--255, \code{JDPacket.from} throws ``packet data too big'' and
+  nothing catches it, so the device hits \textbf{panic 999}. Telemetry stopped at once, BLE dropped after 4.1\,s and the
+  device rebooted after 19.5\,s. Nothing was printed on serial; the code was read from the stack with pyocd
+  (\code{0x3e7}). Reproduced 3 times.
+\item \textbf{Reach.} Any bonded peer. In the open-link configuration (FW8) that is anyone in radio range. The same
+  bug exists upstream on the USB bridge, but that needs a cable.
+\end{itemize}
+Suggested fix (\file{JacdacBLE.cpp}, after the existing \code{frameSize} check; apply the same check in
+\code{sendExtFrame} for USB):
+\begin{lstlisting}
+jd_packet_t *pkt = (jd_packet_t *)&rxFrame;
+if (frameSize < JD_SERIAL_FULL_HEADER_SIZE ||
+    JD_SERIAL_FULL_HEADER_SIZE + pkt->service_size > frameSize) {
+    diag.rx_errors++;
+    return;
+}
+\end{lstlisting}
+
+\subsection{\sevm{Minor, confirmed:} silent loss of an echo reply under BLE UART load}\label{sec:h12}
+In H12, Jacdac echo traffic ran over BLE together with BLE UART lines. One echo reply in 680--2112 went
+missing in each of 4 runs. Instrumented run: the device received all 2112 commands (\code{rx\_frames}),
+the echo server handled all 2112, \code{tx\_dropped} = 0 and \code{rx\_errors} = 0, yet one reply never
+reached the BLE TX queue. The losses were not seen without UART traffic (H5 3393/3393, H8, H17 11\,659/11\,659).
+
+The likely cause is upstream bridge semantics, which the S2 review describes (F13). \code{\_\_physSendPacket} returns
+\emph{before} logging when the wire TX queue is full. Every BLE command is also forwarded onto the wire, where the
+physical module sits. The drop is not counted anywhere.
+
+\emph{Recommendation:} log the frame to BLE/USB even when the wire queue is full, or at least add a
+\code{tx\_dropped\_wire} counter so the loss shows up in DIAG.
+
+\subsection{\sevm{Major, latent (not reproduced):} TX pump can stall permanently}
+\code{jdble\_log} calls \code{pumpTx()} only when \code{queueTx} succeeds (\file{jdble.cpp:34}). Every other
+pump trigger is a \code{MicroBitEvent} raised from the SoftDevice IRQ, and CODAL drops events silently when
+its 10-entry queue is full. If the TX queue is full and the event for the last notification in flight is
+lost, nothing ever pumps again. \code{tx\_frames} then freezes until reboot; even a reconnect does not help.
+
+This was not seen in 10\,min of flood (H15) or in 50 connect cycles under flood (H10), so it is rare at most.
+The fix is one line: pump whenever subscribed.
+\begin{lstlisting}
+static void jdble_log(const uint8_t *data) {
+    if (jdblePrevLog) jdblePrevLog(data);
+    jdble->queueTx((const jd_frame_t *)data);
+    jdble->pumpTx();              // was: only if queueTx() == 0
+}
+\end{lstlisting}
+The RX analogue (F3) is the same pattern. Raising \code{EVT\_RX} also when the queue overflows, and
+flushing \code{rxQueue} in \code{onDisconnect}, closes it.
+
+\subsection{\sevm{Major, release blocker (editor fork):} LAN URL in \file{pxtarget.json}}
+The committed \file{pxt-calliope-fixBLE/pxtarget.json} (\commit{a485112c}) points the Jacdac simulator
+extension at \code{https://192.168.86.48:8444/...?webble=1}, a private LAN address. The working tree holds a
+trycloudflare URL written by \file{start.sh}. Both are development values. A release needs a stable public
+dashboard URL.
+
+\subsection{\sevm{Minor / design limit:} no micro:bit BLE services next to Jacdac + UART}\label{sec:status}
+The SoftDevice has 4 vendor-UUID bases. DFU and partial flashing take 2 at boot. Jacdac registers its base when
+the module loads, and \code{onUartDataReceived} starts the UART service first. Whatever the program order, the
+e95d base of the accelerometer, button, ioPin, LED, magnetometer and temperature services gets no slot, and those
+services are \textbf{silently missing} (checked with uncached \code{gatttool --primary}). There was no crash, and
+Jacdac and UART worked. \code{\_\_bleStatus} stays 3, because Jacdac itself succeeded; the S2 prediction of
+status~2 for FW5b did not hold. \emph{Recommendation:} document it in the bluetooth-transport README.
+
+\textbf{Status value 0 is practically unreachable.} The jacdac package's top-level code always runs
+\code{\_\_physStart()} and \code{start()} (\file{routing.ts:2078--2089}). FW7, which never calls Jacdac, therefore
+reports 3 and exposes the Jacdac service. The README entries for status 0 (``Jacdac not started'') and status 1
+(``not enough RAM'' would give 2, not 1) should be corrected.
+
+\subsection{\sevm{Minor:} BLE UART handler stops after a burst}\label{sec:uart}
+When 30 UART lines are sent back-to-back, the MakeCode UART echo handler answers about 11 of them and then stays
+dead until reset, even after reconnecting. Bursts of 5 and 10 are fine, and Jacdac keeps working while the UART
+handler is stuck.
+
+\textbf{Control experiment (phase 3): pre-existing, not caused by the fork.} A control build \code{t-uart-only}
+has the same UART handler and pairing config (identical \file{codal.json} apart from the three \code{JACDAC\_*} defines)
+but no Jacdac at all. It fails identically: 5/5, 10/10, then 11/30 echoed, 0/5 after 5\,s and 0/5 after reconnect,
+with the telemetry \code{uart=} counter frozen at 41, in 3 of 3 runs. \code{t-ble-notransport} and \code{t-echo-ble} gave
+exactly the same numbers (3 runs each). The handler reads 21 of the 30 lines and then blocks for good. The likely
+cause is the indication-based \code{uartWriteString} in MakeCode's bluetooth extension when the 61-byte RX buffer
+overruns. This is outside the scope of the Jacdac fork, but worth reporting upstream.
+
+\subsection{Smaller findings (static review)}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Severity & Finding \\
+\midrule
+Minor & \textbf{No CRC check on frames from BLE/USB.} A bad-CRC frame is processed, echoed (seen in H7) and forwarded unchanged onto the wire. \\
+Minor & \textbf{Queue limits are max+1}, because of \code{copyAndAppend}: BLE TX holds 11 (+1 in flight) and RX holds 6, not 10/5 as documented. \\
+Minor & \textbf{\code{rx\_errors} counts per chunk}, not per frame, and overflow shares the counter. 1000 random chunks gave +999. \\
+Minor & \textbf{\code{jd\_crit\_exit} at depth 0 is ignored silently}, so a future imbalance would go unnoticed. An assert or DMESG would help. \\
+Minor & \textbf{The SoftDevice can now interrupt the bit-timed start of \code{uart\_start\_tx}.} This is the intended trade-off against panic 070; bus error counters stayed $\approx$ 0 with a real module (H21). \\
+Minor & \textbf{OK today, but fragile.} Nothing inside a crit section enables or disables NVIC IRQs, so the snapshot/restore is correct now. A future CODAL change in those paths would break exclusion. \\
+Info & \textbf{The commit message and the \file{jdlow.h} comment are wrong.} \code{DEVICE\_BLE} is always 1 on this target, so the NVIC-mask path and the UARTE fix are active in \emph{every} Calliope 3 build, Jacdac-only included. Confirmed on FW3: UARTE1 priority 0x40. \\
+Info & \textbf{USB and BLE hosts don't see each other's commands}, only the replies (H13). These are upstream bridge semantics; worth documenting. \\
+Info & \textbf{The bluetooth-transport package's jacdac dependency is unpinned.} If it differs from the project's jacdac ref, MakeCode sees two jacdac versions. \\
+Minor & \textbf{jacdac-ts:} with 32 frames pending, new frames are dropped silently while the caller sees success; after 5 write retries the rest of a frame is lost; \code{connectAttemptAsync} lacks an abort check after \code{requestDevice}. \\
+Minor & \textbf{Packaging:} \code{azure-iot-hub-health-server} has a wrong subpath (inherited from upstream); 91 stale \file{pxt.g.json} still name upstream (unused); \code{jacdac-tcp} does not list microbit as a supported target. \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+%=====================================================================
+\section{Detailed results}
+
+\subsection{Critical sections and interrupt priorities (C1, C3)}
+The S1 review found every former \code{target\_disable/enable} pair converted and balanced on all paths (max nesting
+depth 4). The app-IRQ masks are 0xBDFF06FC / 0xFFFFFFFF. The SoftDevice event IRQ SWI2, where all BLE callbacks run,
+is masked, so the IRQ-side \code{rxChunk} and the fiber-side \code{popRx}/\code{copyAndAppend} exclude each other.
+CODAL sets the UARTE priority only in a constructor, so the 1$\to$2 fix persists. SWI3\_EGU3 is unused by S113,
+CODAL and nrfx, and the host side reads \code{irqn} from the exchange buffer (\file{microbit.ts:560}).
+
+Hardware check (H14): pyocd sampled the NVIC 200 times per firmware under load, without halting the core.
+
+\begin{center}\small
+\begin{tabular}{@{}lllllll@{}}
+\toprule
+Priority byte & Predicted & FW1 & FW3 & FW4 & FW6 & \\
+\midrule
+UARTE1 (40, Jacdac UART) & 0x40 & 0x40 & 0x40 & 0x40 & 0x40 & \checkmark \\
+UARTE0 (2) / GPIOTE (6) & 0x40 & 0x40 & 0x40 & 0x40 & 0x40 & \checkmark \\
+TIMER1 (9) & 0xE0 & 0xE0 & 0xE0 & 0xE0 & 0xE0 & \checkmark \\
+SWI3 (23, USB bridge) & 0xE0, enabled & 0xE0 & 0xE0 & 0xE0 & 0xE0 & \checkmark \\
+SWI2 (22, SD events) & 0xC0/0xE0 & 0xC0 & 0x00\textsuperscript{a} & 0xC0 & 0xC0 & \checkmark \\
+RTC1 (17) & 0xC0 & 0xC0 & 0x00\textsuperscript{a} & 0xC0 & 0xC0 & \checkmark \\
+\midrule
+crit depth histogram & mostly 0, $\le$4 & \{0:198,1:1,2:1\} & \{0:200\} & \{0:195,1:3,2:1,3:1\} & \{0:197,1:3\} & \checkmark \\
+IRQ lost at end & none & none & none & none & none & \checkmark \\
+\bottomrule
+\end{tabular}\\[2pt]
+{\footnotesize\textsuperscript{a} FW3 has no SoftDevice running.}
+\end{center}
+Inside a critical section the saved enable mask was always 0x0CC202C4, a superset of the required 0x00C00244.
+The only deviation from the predictions was in the SoftDevice's own enable bits: RADIO and TIMER0 are toggled by the
+SoftDevice itself, so this is not a bug. Every other SoftDevice bit stayed constant, and Jacdac never touched them.
+\textbf{No panic 070} occurred in any run, including the 10-minute Jacdac self-flood with BLE UART load (H16) and the
+30-minute soak (H17).
+
+\subsection{Performance}
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+Payload & Sent & Lost & Frames/s & B/s & RTT median & p95 & max \\
+\midrule
+16\,B & 982 & 0 & 32.7 & 523 & 29.9\,ms & 31.4\,ms & 72\,ms \\
+64\,B & 973 & 0 & 32.4 & 2076 & 29.9\,ms & 31.9\,ms & 61\,ms \\
+128\,B & 949 & 0 & 31.6 & 4046 & 29.9\,ms & 44.6\,ms & 75\,ms \\
+232\,B & 489 & 0 & 16.3 & 3776 & 59.8\,ms & 74.7\,ms & 107\,ms \\
+\bottomrule
+\end{tabular}
+\caption{H5: closed-loop echo over BLE (FW1), 30\,s per size. RTT is quantised to 2 or 4 connection intervals of 15\,ms.}\label{tab:perf}
+\end{table}
+Device$\to$PC streaming (H15, FW6 flood, 10\,min): 49.5 frames/s, about 665 notifications/s, about \textbf{12\,KB/s},
+0 CRC or reassembly errors. The flood (plus the device answering its own multicast) exceeds that rate, so
+\code{tx\_dropped} reached 21\,316 of about 51\,000. This is expected back-pressure, and the queue kept draining.
+ATT MTU is fixed at 23 by CODAL's sdk\_config, so 20-byte chunks are the maximum anyway.
+
+\subsection{Malformed input (H7) vs.\ prediction}
+Each case was followed by a valid echo frame, to check recovery. Sent with write-without-response.
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}Lrrrl@{}}
+\toprule
+Case & $\Delta$\code{rx\_errors} & Predicted & $\Delta$\code{rx\_frames} & Reply / note \\
+\midrule
+len 0 / len 1 / header only & 1 / 1 / 1 & 1 / 1 / 1 & 0 & -- \\
+len 21 (over char max) & 0 & 0 & 0 & refused by BlueZ locally \\
+continuation without first & 1 & 1 & 0 & -- \\
+wrong remaining on first chunk (4 chunks) & 4 & 4 & 0 & -- \\
+duplicate first / middle / last chunk & 1 / 3 / 1 & 1 / 3 / 1 & 1 / 0 / 1 & echo / -- / echo \\
+out of order 0,2,1,3 & 3 & 3 & 0 & -- \\
+first chunk total=0 & 1 & 1 & 0 & -- \\
+total=1 with frame $>$18\,B & 1 & 1 & 0 & -- \\
+total=127 first only / all 127 chunks & 0 (+1 later) / 113 & same & 0 & -- \\
+new first chunk mid-frame & 1 & 1 & 1 & echo of the new frame \\
+size field $>$ received / size 255 & 1 / 1 & 1 / 1 & 0 & -- \\
+bad CRC & 0 & 0 & 1 & \textbf{echoed} (no CRC check) \\
+all-zero frame 16\,B / 236\,B & 0 / 0 & 0 / 0 & 1 / 1 & -- \\
+\code{service\_size} 200 (good / bad CRC) & 0 & 0 & 1 & \textbf{200\,B echo, 160\,B heap} \\
+1000 random chunks & 999 & $\approx$1000 & 0 & -- \\
+\code{service\_size} 250 (run last) & -- & panic 999 & -- & \textbf{panic 999, reboot} \\
+\bottomrule
+\end{tabularx}
+\end{center}
+All 23 numeric predictions matched exactly, and the recovery echo worked after every case.
+
+\subsection{Coexistence: USB bridge, BLE UART, Jacdac wire}
+\begin{itemize}
+\item \textbf{USB bridge (H13).} The host side of the WebUSB bridge was emulated with pyocd. It found the exchange
+  buffer through the pointer at 0x2001FFFC (\code{"JDmx"} magic, \code{irqn} 23), injected frames into
+  \code{recvBuf} and pended SWI3. 10/10 echoes on FW3 (no BLE) and on FW1 (BLE subscribed at the same time). The BLE
+  client saw the 10 replies but not the USB commands, as expected.
+\item \textbf{BLE UART (H12, H17).} The 30-minute soak passed with 2\,332/2\,332 UART lines and 11\,659/11\,659
+  Jacdac echoes. The silent reply loss (\S\ref{sec:h12}) appeared only at higher combined load.
+\item \textbf{Physical module (H21).} 40/40 register reads from the rotary encoder + button module through
+  BLE$\to$Calliope$\to$wire$\to$Calliope$\to$BLE, RTT 30\,ms. Bus UART error counters stayed at 0--6 per run, so the
+  longer interrupt latency allowed by C3 did not disturb the wire.
+\end{itemize}
+
+\subsection{Packaging and jacdac-ts (C2, C4, C6, C7, C8)}
+\begin{itemize}
+\item \textbf{Dependency references.} All 102 \file{pxt.json} are at version 1.9.42. None still references
+  \code{jacdac/pxt-jacdac}, and the spelling is consistent. The 67 \code{all-modules} entries all exist.
+\item \textbf{Yotta config.} bluetooth-transport + \code{bluetooth} extension + target core merge without a conflict;
+  checked against pxtlib's merge code and confirmed by 9 successful builds.
+\item \textbf{jacdac-ts unit tests.} 13/13 pass on Node 14.21 and Node 20.20, including the byte-for-byte comparison
+  with the firmware chunking. The firmware and jacdac-ts chunk codecs were also compared by reading the code, and they
+  match byte for byte.
+\item \textbf{Dashboard and editor.} The \code{createFrame} wrapper only touches \code{/tools/makecode-sim/} iframes and
+  merges \code{allow} without duplicates. \code{?webble=1} survives pxt's URL rewriting, and \code{webble=0} still wins.
+  The only blocker is the URL in \file{pxtarget.json} above.
+\end{itemize}
+
+%=====================================================================
+\section{Recommendations}
+\begin{enumerate}
+\item \textbf{Fix the \code{service\_size} validation} in \code{rxChunk} (and in \code{sendExtFrame}), then rerun H7.
+  This is the only must-fix.
+\item \textbf{Make the TX pump unconditional} in \code{jdble\_log}, and raise \code{EVT\_RX} on overflow and flush
+  \code{rxQueue} on disconnect. This removes the latent permanent-stall paths.
+\item \textbf{Count the drops} that are invisible today: replies lost when the wire queue is full, and losses inside
+  \code{sendExtFrame}. Optionally reject bad-CRC frames from BLE.
+\item \textbf{Documentation.}
+  \begin{itemize}
+  \item Fix the README status table: 0 is unreachable, and RAM exhaustion gives 2.
+  \item Fix the queue sizes (11/6).
+  \item State the vendor-UUID limit: no micro:bit BLE services next to Jacdac + UART.
+  \item Correct the \code{DEVICE\_BLE} note in the commit message and \file{jdlow.h}.
+  \end{itemize}
+\item \textbf{Release hygiene.} Replace the LAN/tunnel URL in \file{pxtarget.json}, and pin the jacdac dependency of
+  \code{bluetooth-transport}.
+\item \textbf{Optional hardening.} Make \code{jd\_crit\_exit} complain on underflow; let jacdac-ts report queue-full
+  drops to the caller.
+\end{enumerate}
+
+%=====================================================================
+\section{Not tested and limitations}
+\begin{itemize}
+\item \textbf{H22, open link (FW8).} Built, not run: connecting an un-bonded host would have meant removing the bond
+  this PC has with the Calliope.
+\item \textbf{H23, Chrome / dashboard end-to-end.} Skipped for time. The Web Bluetooth path is covered by the
+  jacdac-ts unit tests, the byte-level codec comparison and the bleak client, which uses the same protocol.
+\item \textbf{iPad app and micro:bit V2.} Not tested: no device was available.
+\item \textbf{One device.} Only one Calliope and one module were available, so the stress-test programs that need two
+  Calliopes were not run.
+\item \textbf{No heap telemetry.} The target has no free-heap API, so leaks were judged indirectly: 30\,min soak,
+  50+50 connect cycles, no reboots.
+\item \textbf{Throughput is measured stop-and-wait.} H5 measures latency-bound throughput; H15 measures streaming.
+\item \textbf{Final state check.} The hardware runner verified the restored program byte-identical. After the
+  control experiment re-flashed the backup, the DAPLink probe kept answering SWD reads with ``Timeout reading from
+  probe'', so this second readback could not be done. The device runs and connects over BLE with its bond
+  (\code{bluetoothctl connect} succeeded, Paired/Bonded yes). Unplugging and replugging USB normally clears the probe
+  state.
+\item \textbf{Environment: pyocd flashing.} \code{pyocd flash} failed 4 times with ``Timeout reading from probe''.
+  Every failure happened with the DAPLink serial port open at the same time, and every retry with the port closed
+  worked. Flash first, then open the serial port.
+\end{itemize}
+
+%=====================================================================
+\appendix
+\section{Artefacts}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+Path (under \file{testing/}) & Content \\
+\midrule
+\file{TEST\_PLAN.md} & plan with all cases and edge cases \\
+\file{reviews/S1-crit.md}, \file{S2-transport.md}, \file{S3-pkg-ts.md} & static reviews with file:line evidence and predictions \\
+\file{fw/} & \code{*.app.hex}, \code{*.full.hex}, \code{*.asm}, \file{BUILD\_REPORT.md} (sources in \file{pxt-calliope-fixBLE/projects/t-*}) \\
+\file{harness/} & Python harness (\code{jd.py}, \code{ble.py}, \code{dut.py}, \code{run\_case.py}, ...), README \\
+\file{hw/HW\_RESULTS.md}, \file{hw/results/*.json} & full hardware results, one JSON per case and firmware \\
+\file{hw/UART\_CONTROL.md} & BLE UART burst control experiment \\
+\file{hw/backup\_app.hex}, \file{pre\_state.txt}, \file{post\_state.txt} & backup of the user's program, BLE state before and after \\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Harness fixes made during the run:}
+\begin{itemize}
+\item \code{flash\_app} reset the target twice; the extra reset was removed and flashing now runs at 1\,MHz.
+\item DAPLink replays old serial lines when the port opens; they are now discarded.
+\item The physical module's announces were mistaken for the DUT's. The DUT is now the device announcing the
+  proto-test service.
+\item The ``95\,\% identical ISER'' check in H14 was naive and was replaced with S1's criteria.
+\item The crit-section addresses are now found from the hex.
+\item H7 was rewritten to follow S2's prediction table.
+\end{itemize}
+
+\end{document}

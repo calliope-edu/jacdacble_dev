@@ -1,0 +1,36 @@
+{
+ "case": "H0",
+ "fw": "FW1",
+ "hex": "/home/fynn/proj/calliope/JackDac_fixBLE/testing/fw/t-echo-ble.app.hex",
+ "started": "2026-12-11T20:01:48",
+ "flash": {
+  "rc": 0,
+  "stdout": "[---|---|---|---|---|---|---|---|---|----]\n[========================================]\n[---|---|---|---|---|---|---|---|---|----]\n[========================================]\n",
+  "stderr": "0000491 I Loading /home/fynn/proj/calliope/JackDac_fixBLE/testing/fw/t-echo-ble.app.hex [load_cmd]\n0000599 I Erasing... [loader]\n0009268 I Programming... [loader]\n0012119 I Erased 77824 bytes (19 sectors), programmed 77824 bytes (19 pages), identical 192512 bytes (47 pages) at 22.92 kB/s [loader]\n"
+ },
+ "flash_s": 12.3,
+ "boot_lines": [
+  "BOOT,t-echo-ble"
+ ],
+ "variant": "t-echo-ble",
+ "statuses": [
+  3
+ ],
+ "telemetry_samples": 9,
+ "last": {
+  "t": 1797015729.600688,
+  "ms": 9400,
+  "status": 3,
+  "echo": 0,
+  "uart": 0,
+  "flood": 0
+ },
+ "panics": [],
+ "reboots": [
+  "BOOT line"
+ ],
+ "other_lines": [
+  "BOOT,t-echo-ble               "
+ ],
+ "pass": true
+}

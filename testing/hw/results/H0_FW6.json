@@ -1,0 +1,36 @@
+{
+ "case": "H0",
+ "fw": "FW6",
+ "hex": "/home/fynn/proj/calliope/JackDac_fixBLE/testing/fw/t-flood.app.hex",
+ "started": "2026-12-11T19:26:21",
+ "flash": {
+  "rc": 0,
+  "stdout": "[---|---|---|---|---|---|---|---|---|----]\n[========================================]\n[---|---|---|---|---|---|---|---|---|----]\n[========================================]\n",
+  "stderr": "0000458 I Loading /home/fynn/proj/calliope/JackDac_fixBLE/testing/fw/t-flood.app.hex [load_cmd]\n0000565 I Erasing... [loader]\n0009243 I Programming... [loader]\n0012095 I Erased 77824 bytes (19 sectors), programmed 77824 bytes (19 pages), identical 192512 bytes (47 pages) at 22.90 kB/s [loader]\n"
+ },
+ "flash_s": 12.3,
+ "boot_lines": [
+  "BOOT,t-flood"
+ ],
+ "variant": "t-flood",
+ "statuses": [
+  3
+ ],
+ "telemetry_samples": 9,
+ "last": {
+  "t": 1797013603.5155914,
+  "ms": 9400,
+  "status": 3,
+  "echo": 372,
+  "uart": 0,
+  "flood": 372
+ },
+ "panics": [],
+ "reboots": [
+  "BOOT line"
+ ],
+ "other_lines": [
+  "BOOT,t-flood                  "
+ ],
+ "pass": true
+}

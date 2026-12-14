@@ -1,0 +1,352 @@
+{
+ "case": "H10",
+ "fw": "FW6",
+ "doc": "repeated connect/disconnect (use with FW6 flood): heap/telemetry stability (default 50)",
+ "started": "2026-12-11T19:37:42",
+ "params": {},
+ "duration_param": null,
+ "error": null,
+ "seconds": 213.0,
+ "checks": {
+  "all_cycles_ok": true,
+  "bond_kept": true,
+  "tx_flows_after_cycles": true,
+  "no_panic_no_reboot": true,
+  "status_back_to_3": true
+ },
+ "notes": [],
+ "data": {
+  "cycles": [
+   {
+    "i": 0,
+    "tries": 1,
+    "ok": true,
+    "s": 3.28
+   },
+   {
+    "i": 1,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 2,
+    "tries": 1,
+    "ok": true,
+    "s": 3.69
+   },
+   {
+    "i": 3,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 4,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 5,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 6,
+    "tries": 1,
+    "ok": true,
+    "s": 3.69
+   },
+   {
+    "i": 7,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 8,
+    "tries": 1,
+    "ok": true,
+    "s": 3.69
+   },
+   {
+    "i": 9,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 10,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 11,
+    "tries": 1,
+    "ok": true,
+    "s": 3.69
+   },
+   {
+    "i": 12,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 13,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 14,
+    "tries": 1,
+    "ok": true,
+    "s": 3.69
+   },
+   {
+    "i": 15,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 16,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 17,
+    "tries": 1,
+    "ok": true,
+    "s": 3.69
+   },
+   {
+    "i": 18,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 19,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 20,
+    "tries": 1,
+    "ok": true,
+    "s": 3.69
+   },
+   {
+    "i": 21,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 22,
+    "tries": 1,
+    "ok": true,
+    "s": 3.72
+   },
+   {
+    "i": 23,
+    "tries": 1,
+    "ok": true,
+    "s": 3.67
+   },
+   {
+    "i": 24,
+    "tries": 1,
+    "ok": true,
+    "s": 3.71
+   },
+   {
+    "i": 25,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 26,
+    "tries": 1,
+    "ok": true,
+    "s": 3.69
+   },
+   {
+    "i": 27,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 28,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 29,
+    "tries": 1,
+    "ok": true,
+    "s": 3.69
+   },
+   {
+    "i": 30,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 31,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 32,
+    "tries": 1,
+    "ok": true,
+    "s": 3.69
+   },
+   {
+    "i": 33,
+    "tries": 1,
+    "ok": true,
+    "s": 3.72
+   },
+   {
+    "i": 34,
+    "tries": 1,
+    "ok": true,
+    "s": 3.68
+   },
+   {
+    "i": 35,
+    "tries": 1,
+    "ok": true,
+    "s": 3.69
+   },
+   {
+    "i": 36,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 37,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 38,
+    "tries": 1,
+    "ok": true,
+    "s": 3.69
+   },
+   {
+    "i": 39,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 40,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 41,
+    "tries": 1,
+    "ok": true,
+    "s": 5.7
+   },
+   {
+    "i": 42,
+    "tries": 1,
+    "ok": true,
+    "s": 4.7
+   },
+   {
+    "i": 43,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 44,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 45,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 46,
+    "tries": 1,
+    "ok": true,
+    "s": 3.7
+   },
+   {
+    "i": 47,
+    "tries": 1,
+    "ok": true,
+    "s": 3.69
+   },
+   {
+    "i": 48,
+    "tries": 1,
+    "ok": true,
+    "s": 3.69
+   },
+   {
+    "i": 49,
+    "tries": 1,
+    "ok": true,
+    "s": 3.71
+   }
+  ],
+  "ok": 50,
+  "n": 50,
+  "bond_before": "yes",
+  "bond_after": "yes",
+  "post_cycles": {
+   "host_frames_4s": 204,
+   "tx_frames_delta": 204,
+   "tx_dropped_delta": 121
+  },
+  "serial": {
+   "telemetry_samples": 211,
+   "reboots": [],
+   "panics": [],
+   "last": {
+    "t": 1797014475.3865287,
+    "ms": 881296,
+    "status": 3,
+    "echo": 35869,
+    "uart": 0,
+    "flood": 35854
+   }
+  },
+  "heap_before": null,
+  "heap_after": null,
+  "check_info": {
+   "status_back_to_3": {
+    "status": 3
+   }
+  }
+ },
+ "pass": true
+}

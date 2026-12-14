@@ -1,0 +1,33 @@
+{
+ "case": "H0",
+ "fw": "FW4",
+ "hex": "/home/fynn/proj/calliope/JackDac_fixBLE/testing/fw/t-ble-notransport.app.hex",
+ "started": "2026-12-11T19:44:58",
+ "reset_ok": true,
+ "flash_s": 0.5,
+ "boot_lines": [
+  "BOOT,t-ble-notransport"
+ ],
+ "variant": "t-ble-notransport",
+ "statuses": [
+  -1
+ ],
+ "telemetry_samples": 9,
+ "last": {
+  "t": 1797014708.1013114,
+  "ms": 9212,
+  "status": -1,
+  "echo": 372,
+  "uart": 0,
+  "flood": 372
+ },
+ "panics": [],
+ "reboots": [
+  "BOOT line"
+ ],
+ "other_lines": [
+  "BOOT,t-ble-notransport        "
+ ],
+ "pass": true,
+ "note": "flashed manually with pyocd -f 1000000 after two probe timeouts (see H0_FW4_attempt1_probe_timeout.json); this record = reset + boot capture"
+}
