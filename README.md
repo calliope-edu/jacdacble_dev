@@ -94,6 +94,17 @@ It starts the dashboard, MakeCode, Caddy and two tunnels, then prints:
 
 ### Use it
 
+**On Linux, enable Web Bluetooth in Chrome/Chromium first** (once per browser profile). It is
+off there by default, and without it the dashboard shows no Bluetooth option:
+
+1. Open `chrome://flags/#enable-web-bluetooth`
+2. Set **Web Bluetooth** to **Enabled**
+3. Click **Relaunch**
+4. Make sure the system Bluetooth service is running (`systemctl status bluetooth`) and Bluetooth
+   is switched on
+
+Then:
+
 1. Open the printed URL → New project → Calliope mini 3
 2. Extensions → `https://github.com/Flynsky/pxt-jacdac-bleFix/bluetooth-transport`
    (or pin the branch in `pxt.json`:
@@ -103,8 +114,8 @@ It starts the dashboard, MakeCode, Caddy and two tunnels, then prints:
    system's Bluetooth settings
 5. Panel under the simulator → **Connect → Bluetooth → "Calliope mini …"**
 
-Bluetooth works in Chrome/Edge/Chromium on Windows, macOS, ChromeOS and Android. On Linux, enable
-`chrome://flags/#enable-web-bluetooth` first. Firefox has no Web Bluetooth. On iPad/iPhone, use the
+Bluetooth works in Chrome/Edge/Chromium on Windows, macOS, ChromeOS and Android, and on Linux once
+the flag above is on. Firefox has no Web Bluetooth. On iPad/iPhone, use the
 Calliope app built from `calliope-mini-flash-app-iOS/`, or Bluefy with the `iPad` URL.
 
 ## Updating
