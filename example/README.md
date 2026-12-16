@@ -1,6 +1,6 @@
 # Jacdac + Bluetooth on the Calliope mini 3
 
-Example for the fork [Flynsky/pxt-jacdac-bleFix](https://github.com/Flynsky/pxt-jacdac-bleFix).
+Example for the fork [calliope-edu/pxt-jacdac-bleFix](https://github.com/calliope-edu/pxt-jacdac-bleFix).
 With upstream `jacdac/pxt-jacdac` this project fails in three ways. With the fork, all three work:
 
 | | upstream pxt-jacdac | fork |
@@ -28,7 +28,7 @@ Calliope mini 3 with a Jacdac rotary encoder.
 3. In Chrome/Edge, open the [Jacdac dashboard](https://jacdac.github.io/jacdac-docs/dashboard/), click
    **Connect → Bluetooth** and choose "Calliope mini [...]". The rotary encoder appears with live values.
    The public dashboard doesn't show Bluetooth or find the Calliope yet. Use the patched one from
-   [Flynsky/jacdac-docs-BLEfix](https://github.com/Flynsky/jacdac-docs-BLEfix) (branch `calliope-ble`,
+   [calliope-edu/jacdac-docs-BLEfix](https://github.com/calliope-edu/jacdac-docs-BLEfix) (branch `calliope-ble`,
    with the `calliope-ble` branch of jacdac-ts), run locally with `yarn develop`.
 
 The Calliope accepts only one Bluetooth connection at a time.

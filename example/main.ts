@@ -1,6 +1,6 @@
 /**
  * Jacdac + Bluetooth on the Calliope mini 3
- * with the fork https://github.com/Flynsky/pxt-jacdac-bleFix
+ * with the fork https://github.com/calliope-edu/pxt-jacdac-bleFix
  *
  * Shows the three things that fail with upstream jacdac/pxt-jacdac:
  *  1. Jacdac and the bluetooth extension in one project

@@ -1,10 +1,10 @@
 [submodule "pxt-jacdac-bleFix"]
 	path = pxt-jacdac-bleFix
-	url = https://github.com/Flynsky/pxt-jacdac-bleFix
+	url = https://github.com/calliope-edu/pxt-jacdac-bleFix
 	branch = calliope-ble
 [submodule "jacdac-docs"]
 	path = jacdac-docs
-	url = https://github.com/Flynsky/jacdac-docs-BLEfix
+	url = https://github.com/calliope-edu/jacdac-docs-BLEfix
 	branch = calliope-ble
 [submodule "pxt-calliope"]
 	path = pxt-calliope

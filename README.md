@@ -4,13 +4,13 @@
 
 
 This repo bundles everything needed to connect the Jacdac dashboard, embedded in Calliope MakeCode,
-to a Calliope mini 3 over Bluetooth, with no cable. The changes are spread over five repos: three forks on Flynsky and two branches in the calliope-edu repos. This repo
+to a Calliope mini 3 over Bluetooth, with no cable. The changes are spread over five repos: three forks and two branches, all in calliope-edu. This repo
 pins each fork as a git submodule at a commit where they work together, and adds a script that runs
 all of it on one PC.
 
 ```bash
-git clone --recursive https://github.com/Flynsky/Master-jacdac-BLEfix
-cd Master-jacdac-BLEfix
+git clone --recursive git@github.com:calliope-edu/superrepo_jacdacblefix.git
+cd superrepo_jacdacblefix
 ```
 
 Forgot `--recursive`? Run `git submodule update --init --recursive`.
@@ -19,9 +19,9 @@ Forgot `--recursive`? Run `git submodule update --init --recursive`.
 
 | Folder | Upstream | Branch | What changed |
 |---|---|---|---|
-| [`pxt-jacdac-bleFix/`](https://github.com/Flynsky/pxt-jacdac-bleFix) | `jacdac/pxt-jacdac` | `calliope-ble` | **Firmware** (MakeCode extension, C++). Jacdac and Bluetooth can now run together: no config conflict, no panic 070 (Jacdac's IRQ locks spare the SoftDevice), a working BLE transport, and a new `bluetooth-transport` package |
-| [`jacdac-docs/`](https://github.com/Flynsky/jacdac-docs-BLEfix) | `jacdac/jacdac-docs` | `calliope-ble` | **Dashboard** (Gatsby site). Shows the Bluetooth option in the connect dialog, and `?webble=1` enables it on the MakeCode sim page |
-| ↳ [`jacdac-docs/jacdac-ts/`](https://github.com/Flynsky/jacdac-ts-bleFIX) | `jacdac/jacdac-ts` | `calliope-ble` | **Browser library** (nested submodule). Web Bluetooth transport: finds "Calliope mini", keeps the link alive, serializes writes, reconnects after a reset |
+| [`pxt-jacdac-bleFix/`](https://github.com/calliope-edu/pxt-jacdac-bleFix) | `jacdac/pxt-jacdac` | `calliope-ble` | **Firmware** (MakeCode extension, C++). Jacdac and Bluetooth can now run together: no config conflict, no panic 070 (Jacdac's IRQ locks spare the SoftDevice), a working BLE transport, and a new `bluetooth-transport` package |
+| [`jacdac-docs/`](https://github.com/calliope-edu/jacdac-docs-BLEfix) | `jacdac/jacdac-docs` | `calliope-ble` | **Dashboard** (Gatsby site). Shows the Bluetooth option in the connect dialog, and `?webble=1` enables it on the MakeCode sim page |
+| ↳ [`jacdac-docs/jacdac-ts/`](https://github.com/calliope-edu/jacdac-ts-bleFIX) | `jacdac/jacdac-ts` | `calliope-ble` | **Browser library** (nested submodule). Web Bluetooth transport: finds "Calliope mini", keeps the link alive, serializes writes, reconnects after a reset |
 | [`pxt-calliope/`](https://github.com/calliope-edu/pxt-calliope/tree/fix-ble) | `calliope-edu/pxt-calliope` (branch in the repo itself) | `fix-ble` | **Editor**. Embeds our dashboard and lets its iframe use Web Bluetooth (`allow="bluetooth"`) |
 | [`calliope-mini-flash-app-iOS/`](https://github.com/calliope-edu/calliope-mini-flash-app-iOS/tree/feature/jacdac-web-bluetooth) | `calliope-edu/calliope-mini-flash-app-iOS` (branch in the repo itself) | `feature/jacdac-web-bluetooth` | **iPad app**. Its Web Bluetooth bridge also answers embedded frames, so the dashboard inside the editor can connect. GitHub Actions builds an unsigned IPA (`.github/workflows/build-ipa.yml`) |
 | `documentation/` | | | `changes-brief.pdf`: every change per repo on 2 pages, **start here**. `jacdac-ble.pdf`: the full write-up. `diffs/`: the patches |
@@ -106,9 +106,9 @@ off there by default, and without it the dashboard shows no Bluetooth option:
 Then:
 
 1. Open the printed URL → New project → Calliope mini 3
-2. Extensions → `https://github.com/Flynsky/pxt-jacdac-bleFix/bluetooth-transport`
+2. Extensions → `https://github.com/calliope-edu/pxt-jacdac-bleFix/bluetooth-transport`
    (or pin the branch in `pxt.json`:
-   `"jacdac-bluetooth-transport": "github:flynsky/pxt-jacdac-blefix/bluetooth-transport#calliope-ble"`)
+   `"jacdac-bluetooth-transport": "github:calliope-edu/pxt-jacdac-bleFix/bluetooth-transport#calliope-ble"`)
 3. Add a Jacdac block, download, flash
 4. Pair the Calliope once: hold **A+B**, press and release **RESET**, release A+B, then pair from the
    system's Bluetooth settings

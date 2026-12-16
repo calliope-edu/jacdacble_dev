@@ -1,13 +1,13 @@
 {
     "name": "JackDacBLEfix_DoNotDelete",
-    "description": "Jacdac and Bluetooth together on the Calliope mini 3, using Flynsky/pxt-jacdac-bleFix",
+    "description": "Jacdac and Bluetooth together on the Calliope mini 3, using calliope-edu/pxt-jacdac-bleFix",
     "dependencies": {
         "core": "*",
         "v3": "*",
         "bluetooth": "*",
-        "jacdac": "github:Flynsky/pxt-jacdac-bleFix#7e0802de4acacbb2ce3409ea137e431309ade782",
-        "jacdac-bluetooth-transport": "github:Flynsky/pxt-jacdac-bleFix/bluetooth-transport#7e0802de4acacbb2ce3409ea137e431309ade782",
-        "jacdac-rotary-encoder": "github:Flynsky/pxt-jacdac-bleFix/rotary-encoder#7e0802de4acacbb2ce3409ea137e431309ade782"
+        "jacdac": "github:calliope-edu/pxt-jacdac-bleFix#7e0802de4acacbb2ce3409ea137e431309ade782",
+        "jacdac-bluetooth-transport": "github:calliope-edu/pxt-jacdac-bleFix/bluetooth-transport#7e0802de4acacbb2ce3409ea137e431309ade782",
+        "jacdac-rotary-encoder": "github:calliope-edu/pxt-jacdac-bleFix/rotary-encoder#7e0802de4acacbb2ce3409ea137e431309ade782"
     },
     "files": [
         "main.blocks",
