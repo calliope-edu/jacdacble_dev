@@ -114,6 +114,17 @@ don't commit that change.
 On iPad, use the app from `calliope-mini-flash-app-iOS/` (or Bluefy with the iPad URL that
 `start.sh` prints).
 
+## GitHub Pages
+
+`.github/workflows/pages.yml` builds MakeCode and the dashboard and publishes them on every push to
+`main`: MakeCode at `https://<owner>.github.io/<repo>/`, the dashboard at `…/<repo>/dashboard/`.
+It's https, so Web Bluetooth works without `start.sh`. No account name is written anywhere: every
+address comes from the repository the workflow runs in.
+
+To set it up, or after moving the repo to another account: **Settings → Pages → Source: GitHub
+Actions**, then **Actions → GitHub Pages → Run workflow**. The address follows the new owner; a
+custom domain (Settings → Pages) keeps it the same across moves.
+
 ## Updating the submodules
 
 Commit and push inside the submodule as usual, then record the new commits here:

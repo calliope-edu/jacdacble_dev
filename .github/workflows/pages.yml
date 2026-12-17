@@ -1,0 +1,105 @@
+# Builds MakeCode (pxt-calliope) and the Jacdac dashboard (jacdac-docs) and publishes them to
+# GitHub Pages:  <pages url>/  = MakeCode,  <pages url>/dashboard/  = Jacdac dashboard.
+#
+# Nothing here names an account: every address comes from the repository the workflow runs in
+# (actions/configure-pages also picks up a custom domain). After moving the repo to another
+# account: Settings -> Pages -> Source: "GitHub Actions", then Actions -> "GitHub Pages" -> Run workflow.
+name: GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out the submodules that are built (not the iOS app)
+        run: git submodule update --init --recursive --depth 1 jacdac-docs pxt-calliope
+
+      - name: Read the Pages address
+        id: pages
+        uses: actions/configure-pages@v5
+
+      # ---- Jacdac dashboard (Gatsby, Node 14) -> _site/dashboard ----
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 14.x
+          cache: yarn
+          cache-dependency-path: jacdac-docs/yarn.lock
+      - name: Build the dashboard
+        working-directory: jacdac-docs
+        env:
+          JACDAC_SITE_URL: ${{ steps.pages.outputs.origin }}
+          JACDAC_PATH_PREFIX: ${{ steps.pages.outputs.base_path }}/dashboard
+          GATSBY_GITHUB_REPOSITORY: ${{ github.repository }}
+          GATSBY_GITHUB_REF: ${{ github.ref }}
+          GATSBY_GITHUB_SHA: ${{ github.sha }}
+          GATSBY_TELEMETRY_DISABLED: 1
+          CHROME_DEVEL_SANDBOX: ""
+          NODE_OPTIONS: --max-old-space-size=6144
+        run: |
+          yarn install --frozen-lockfile
+          yarn builddocsts
+          yarn distdocs
+
+      # ---- MakeCode (pxt, Node 24) -> _site ----
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.x
+      - name: Build MakeCode
+        working-directory: pxt-calliope
+        env:
+          SIM_URL: ${{ steps.pages.outputs.base_url }}/dashboard/tools/makecode-sim/?webble=1
+          ROUTE: ${{ steps.pages.outputs.base_path }}
+        run: |
+          # - The Jacdac panel in MakeCode loads from the dashboard built above
+          # - Pages only serves files, so MakeCode's API calls (extensions, compiling, sharing)
+          #   go straight to makecode.com, as they do when the editor runs on localhost
+          node -e '
+            const fs = require("fs"), t = JSON.parse(fs.readFileSync("pxtarget.json", "utf8"))
+            t.simulator.messageSimulators["jacdac/pxt-jacdac"].url = process.env.SIM_URL
+            t.cloud.apiRoot = "https://www.makecode.com/api/"
+            fs.writeFileSync("pxtarget.json", JSON.stringify(t, null, 4))'
+          npm install -g pxt
+          npm install
+          # An empty route (custom domain at the root) packages to the folder "main"
+          pxt staticpkg --route "${ROUTE:-/}" --output "$RUNNER_TEMP/pkg"
+
+      - name: Put the site together
+        env:
+          ROUTE: ${{ steps.pages.outputs.base_path }}
+        run: |
+          src="$RUNNER_TEMP/pkg/${ROUTE#/}"
+          [ -n "${ROUTE#/}" ] || src="$RUNNER_TEMP/pkg"
+          cp -r "$src" _site
+          cp -r jacdac-docs/public _site/dashboard
+          touch _site/.nojekyll
+          du -sh _site _site/dashboard
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
