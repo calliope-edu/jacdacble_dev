@@ -155,13 +155,10 @@ echo "================================================================"
 echo "  Open:       $MAKECODE_URL"
 echo "  iPad:       $MAKECODE_URL/#anybrowser=1   (in Bluefy; skips MakeCode's browser check)"
 echo "  Dashboard:  $DASHBOARD_URL/dashboard/   (standalone Jacdac dashboard)"
-echo
-echo "  On this PC also: http://localhost:8080 (MakeCode), http://localhost:8000/dashboard/"
 if [ "$TUNNELS_OK" = 0 ]; then
     echo
     echo "  WARNING: the https URLs don't answer (Cloudflare's quick tunnels are sometimes down)."
-    echo "  On this PC, http://localhost:8000/dashboard/ still works. MakeCode's Jacdac panel"
-    echo "  loads from the dashboard https URL, so it doesn't. Or press Ctrl+C and start again later."
+    echo "  Press Ctrl+C and start again later, or use ./start_local.sh on this PC only."
 fi
 echo "================================================================"
 echo "  Before connecting over Bluetooth:"

@@ -23,4 +23,4 @@ Works in Chrome or Edge. On Linux, first enable `chrome://flags/#enable-web-blue
 The submodules `pxt-jacdac-bleFix` (firmware), `jacdac-docs` + `jacdac-ts` (dashboard),
 `pxt-calliope` (editor) and `calliope-mini-flash-app-iOS` (iPad app) are pinned at commits that
 work together. Pushing to `main` redeploys the site. To run it locally, use `./start.sh`.
-Details are in `documentation/`.
+Details for developers are in [`CLAUDE.md`](CLAUDE.md).
